@@ -9,7 +9,7 @@
  * What he can do once open:
  *   - search the notes and the Commons for what you typed, and hand back one
  *     thing to read, with a prefilled "ask the Commons" when nothing matches
- *   - ask which of the three starting points sounds like your week
+ *   - ask which of the four starting points sounds like your week
  *   - translate a glossary word in the note you are reading
  *   - suggest the next note, and explain how the Commons and sticky notes work
  *
@@ -232,6 +232,7 @@
       };
     }
     view('Which one sounds like your week?', [
+      link('I want my time back', 'notes.html'),
       action('I’m new to this', choose('write')),
       action('I work in IT', choose('build')),
       action('I just want what works', choose('find')),
@@ -341,7 +342,7 @@
 
   function howCommons() {
     steps('How the Commons works', [
-      'Five rooms. Pick the closest one to your question.',
+      'Six rooms. Pick the closest one to your question.',
       'No account and nothing to install. A name is enough.',
       'Replies arrive as sticky notes under your thread.',
       'One email on Monday catches you up, if you ask for it.',

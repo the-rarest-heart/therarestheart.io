@@ -46,6 +46,7 @@
 
 const ROOMS = [
   { id: 'ask',    label: 'Ask anything',      blurb: 'Questions you think are too basic. They are not.' },
+  { id: 'time',   label: 'Time back',         blurb: 'Tools and habits that free up hours for learning, family, and side projects.' },
   { id: 'setup',  label: 'Show your setup',   blurb: 'What you actually run, however unglamorous.' },
   { id: 'comply', label: 'Compliance corner', blurb: 'Audits, policies, and the paperwork nobody enjoys.' },
   { id: 'wins',   label: 'Wins & warnings',   blurb: 'What worked, and what went wrong so it does not go wrong twice.' },
@@ -1936,6 +1937,166 @@ async function api(request, env, url) {
   return fail(404, 'No such endpoint.');
 }
 
+/* ── what search engines and link previews read ──────────────
+   The lists and notes are drawn in the browser, so a crawler that runs no
+   script saw only "Loading". These pages get the same titles and links
+   written into the HTML here; the page script then redraws them as before. */
+
+const SITE = 'https://therarestheart.io';
+const SITE_PAGES = ['/', '/commons', '/notes', '/weekly', '/contact'];
+const KIND_LABELS = { write: 'Writing', build: 'Build log', find: 'Research', weekly: 'Gerdie’s Weekly' };
+
+const noteUrl = (slug) => `/note?n=${encodeURIComponent(slug)}`;
+
+const longDate = (iso) => new Date(iso).toLocaleDateString('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York',
+});
+
+/** Same rule as listNotes: published, not dated ahead, weekly only by name. */
+async function liveNotes(db, kind, limit) {
+  const where = kind === 'all'
+    ? "status = 'published' AND published_at <= ? AND kind != 'weekly'"
+    : kind === 'any'
+      ? "status = 'published' AND published_at <= ?"
+      : "status = 'published' AND published_at <= ? AND kind = ?";
+  const binds = kind === 'all' || kind === 'any' ? [now()] : [now(), kind];
+  const { results } = await db
+    .prepare(`SELECT slug, kind, title, summary, published_at, updated_at FROM notes WHERE ${where} ORDER BY published_at DESC LIMIT ?`)
+    .bind(...binds, limit)
+    .all();
+  return results;
+}
+
+function cardsHtml(notes) {
+  return notes.map((n) => `<a class="card" href="${noteUrl(n.slug)}">`
+    + `<div class="card__cap${n.kind === 'write' ? '' : ' card__cap--' + esc(n.kind)}"><span>${esc(KIND_LABELS[n.kind] || 'Note')}</span></div>`
+    + `<div class="card__body"><h3 class="h-card">${esc(n.title)}</h3>`
+    + (n.summary ? `<p class="muted">${esc(n.summary)}</p>` : '')
+    + `<div class="card__foot"><span class="hand">${esc(longDate(n.published_at))}</span></div></div></a>`).join('');
+}
+
+function noteHtml(n) {
+  const body = bodyBlocks(n.body).map((b) => {
+    if (b.chart) {
+      const rows = b.chart.rows.map((r) => `${esc(r.label)}: ${esc(r.shown)}`).join('<br>');
+      return `<p><strong>${esc(b.chart.title)}</strong><br>${rows}</p>`;
+    }
+    if (b.heading) return `<h${b.heading}>${tokensHtml(inlineTokens(b.text))}</h${b.heading}>`;
+    return `<p>${b.lines.map((l) => tokensHtml(inlineTokens(l))).join('<br>')}</p>`;
+  }).join('');
+
+  return `<p class="eyebrow">${esc(KIND_LABELS[n.kind] || 'Note')} &middot; ${esc(longDate(n.published_at))}</p>`
+    + `<h1 class="h-hero">${esc(n.title)}</h1>`
+    + (n.summary ? `<p class="lede">${esc(n.summary)}</p>` : '')
+    + `<div class="stack">${body}</div>`;
+}
+
+/** The preview tags for one note. The other pages carry theirs in the file. */
+function noteHead(n) {
+  const url = SITE + noteUrl(n.slug);
+  const title = `${n.title} | The Rarest Heart`;
+  const text = n.summary || tokensText(inlineTokens(String(n.body || '').replace(/\s+/g, ' ').slice(0, 160)));
+  const meta = (attr, key, value) => `<meta ${attr}="${key}" content="${esc(value)}">`;
+  return [
+    meta('name', 'description', text),
+    `<link rel="canonical" href="${esc(url)}">`,
+    meta('property', 'og:type', 'article'),
+    meta('property', 'og:site_name', 'The Rarest Heart'),
+    meta('property', 'og:url', url),
+    meta('property', 'og:title', title),
+    meta('property', 'og:description', text),
+    meta('property', 'og:image', `${SITE}/og-image.png`),
+    meta('property', 'og:image:width', '1200'),
+    meta('property', 'og:image:height', '630'),
+    meta('property', 'og:image:alt', 'The Rarest Heart. Late is a feeling, not a fact.'),
+    meta('name', 'twitter:card', 'summary_large_image'),
+    meta('name', 'twitter:title', title),
+    meta('name', 'twitter:description', text),
+    meta('name', 'twitter:image', `${SITE}/og-image.png`),
+  ].join('\n') + '\n';
+}
+
+const fill = (html) => ({
+  element(e) {
+    e.setInnerContent(html, { html: true });
+    e.removeAttribute('aria-busy');
+  },
+});
+
+async function rewriteFor(db, url, path) {
+  const rewriter = new HTMLRewriter();
+
+  if (path === '/') {
+    const [notes, weekly] = await Promise.all([liveNotes(db, 'all', 3), liveNotes(db, 'weekly', 1)]);
+    if (notes.length) rewriter.on('[data-home-notes]', fill(cardsHtml(notes)));
+    if (weekly.length) rewriter.on('[data-home-weekly]', fill(cardsHtml(weekly)));
+    return notes.length || weekly.length ? rewriter : null;
+  }
+
+  if (path === '/notes' || path === '/weekly') {
+    const asked = url.searchParams.get('kind');
+    const kind = path === '/weekly' ? 'weekly' : NOTE_KINDS.includes(asked) ? asked : 'all';
+    const notes = await liveNotes(db, kind, 100);
+    if (!notes.length) return null;
+    return rewriter
+      .on('[data-notes-list]', fill(cardsHtml(notes)))
+      .on('[data-notes-count]', fill(`Showing ${notes.length}.`));
+  }
+
+  const slug = url.searchParams.get('n') || '';
+  const note = await db
+    .prepare("SELECT * FROM notes WHERE slug = ? AND status = 'published' AND published_at <= ?")
+    .bind(slug, now())
+    .first();
+  if (!note) return null;   // the file's own noindex stands
+
+  return rewriter
+    .on('title', { element(e) { e.setInnerContent(`${note.title} | The Rarest Heart`); } })
+    .on('meta[name="robots"]', { element(e) { e.remove(); } })
+    .on('head', { element(e) { e.append(noteHead(note), { html: true }); } })
+    .on('[data-note]', fill(noteHtml(note)));
+}
+
+const RENDERED = ['/', '/notes', '/weekly', '/note'];
+
+async function renderedPage(request, env, url) {
+  // Ask for the whole file: a "not modified" answer would leave an old list.
+  const headers = new Headers(request.headers);
+  headers.delete('if-none-match');
+  headers.delete('if-modified-since');
+  const page = await env.ASSETS.fetch(new Request(request, { headers }));
+  if (page.status !== 200 || !env.DB) return page;
+
+  try {
+    const rewriter = await rewriteFor(env.DB, url, url.pathname);
+    if (!rewriter) return page;
+    const out = rewriter.transform(page);
+    const fresh = new Headers(out.headers);
+    fresh.delete('etag');
+    fresh.delete('content-length');
+    fresh.set('cache-control', 'no-cache');
+    return new Response(out.body, { status: 200, headers: fresh });
+  } catch (err) {
+    // The page still works without this; the browser draws it.
+    console.error('render error', err && err.stack ? err.stack : err);
+    return env.ASSETS.fetch(new Request(request, { headers }));
+  }
+}
+
+async function sitemap(env) {
+  let notes = [];
+  try {
+    if (env.DB) notes = await liveNotes(env.DB, 'any', 5000);
+  } catch (err) {
+    console.error('sitemap error', err && err.stack ? err.stack : err);
+  }
+  const entries = SITE_PAGES.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).concat(notes.map((n) =>
+    `  <url><loc>${esc(SITE + noteUrl(n.slug))}</loc><lastmod>${esc(String(n.updated_at || n.published_at).slice(0, 10))}</lastmod></url>`));
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`,
+    { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1947,6 +2108,11 @@ export default {
         console.error('api error', err && err.stack ? err.stack : err);
         return fail(500, 'Something broke at our end.');
       }
+    }
+
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      if (url.pathname === '/sitemap.xml') return sitemap(env);
+      if (RENDERED.includes(url.pathname)) return renderedPage(request, env, url);
     }
 
     return env.ASSETS.fetch(request);

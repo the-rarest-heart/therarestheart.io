@@ -135,7 +135,7 @@ Update this line when he chooses.
 Threads are posted from the public site, not admin: `therarestheart.io/commons`, **Start a
 thread**. Kelvin posts the same way anyone does.
 
-- **Rooms (five is the ceiling):** Ask anything · Show your setup · Compliance corner ·
+- **Rooms (six is the ceiling):** Ask anything · Time back · Show your setup · Compliance corner ·
   Wins & warnings · Build along
 - **Put a thread under a note:** publish the note first, open it on the site and tap
   **Start the conversation**. That carries the note into the form. A thread started from
@@ -176,3 +176,4 @@ Do not copy the note text here, only what happened.
 | 2026-11-13 | "How I use AI to study for an exam" (Network+, prompt template) | Writing | Live |
 | 2026-11-13 | Gerdie's Weekly: November 9, 2026, archive only, no email | Weekly | Live, dated Nov 9 |
 | 2026-11-16 | Gerdie's Weekly: November 16, 2026 formatted at `/home/rarestheart/gerdies-weekly/2026-11-16-issue.txt`; send status not recorded | Weekly | Ask Kelvin |
+| 2026-12-02 | Site redesign to match the alignment handoff (people mission first, Time back room, new previews, sitemap); unrelated /safe page removed | Site | Live |
