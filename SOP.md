@@ -258,17 +258,18 @@ It appears in its room immediately.
 Email is optional and never shown publicly. It only appears to you, in the
 admin list.
 
-## The five rooms
+## The six rooms
 
 | Room | What belongs there |
 | --- | --- |
 | **Ask anything** | Questions, especially basic ones |
+| **Time back** | Tools and habits that free up hours for learning, family and side projects |
 | **Show your setup** | What people actually run |
 | **Compliance corner** | Audits, policies, paperwork |
 | **Wins & warnings** | What worked, what went wrong |
 | **Build along** | People following the build logs |
 
-Five is the ceiling. More rooms than people is how a community dies quietly.
+Six is the ceiling. More rooms than people is how a community dies quietly.
 
 ## Replying
 
