@@ -2110,6 +2110,16 @@ export default {
       }
     }
 
+    // Removed pages. An old saved copy of /safe outlived the file, so answer
+    // for it here, ahead of anything cached.
+    if (/^\/safe(\.html)?\/?$/i.test(url.pathname)) {
+      const missing = await env.ASSETS.fetch(new URL('/removed-page', url));
+      return new Response(missing.body, {
+        status: 404,
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+      });
+    }
+
     if (request.method === 'GET' || request.method === 'HEAD') {
       if (url.pathname === '/sitemap.xml') return sitemap(env);
       if (RENDERED.includes(url.pathname)) return renderedPage(request, env, url);

@@ -1425,3 +1425,18 @@ a.thread:hover { transform: translateY(-3px) rotate(-0.35deg); box-shadow: 0 14p
   .chart__bar { animation: chart-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   @keyframes chart-grow { from { transform: scaleX(0); } }
 }
+
+/* ── TheGERD: Gerdie beside the description, and the slide show ──
+   With no script every slide is simply listed, one under the other. */
+.gerd-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+.gerd-intro img { width: 130px; height: auto; flex: 0 0 auto; background: var(--white); border-radius: var(--radius); padding: 10px; }
+.gerd-intro .lede { flex: 1 1 280px; }
+.slides__stage { display: grid; gap: 18px; }
+.slide { color: var(--ink); }
+.section--ink .slide h4 { color: var(--ink); }
+.slide__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; margin: 0; }
+.slide__list dt { font: 800 18px/1.3 var(--display); color: var(--crimson); }
+.slide__list dd { margin: 4px 0 0; color: var(--ink-soft); }
+.slides.is-live .slide { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.slides.is-live .slide.is-on { visibility: visible; opacity: 1; transition: opacity 0.4s ease; }
+@media (max-width: 640px) { .slide__list { grid-template-columns: minmax(0, 1fr); } }

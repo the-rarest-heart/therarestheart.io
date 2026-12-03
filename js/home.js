@@ -85,6 +85,48 @@
     watcher.observe(typed[0].closest('.panel') || typed[0]);
   }
 
+  /* ── TheGERD slide show ────────────────────────────────── */
+
+  var show = document.querySelector('[data-slides]');
+  if (show) {
+    var slides = Array.prototype.slice.call(show.querySelectorAll('[data-slide]'));
+    var controls = show.querySelector('[data-slide-controls]');
+    var at = 0;
+    var timer = null;
+    var playing = !(window.TRHMotion && window.TRHMotion.still);
+    var held = false;
+
+    var button = function (text, cls, onClick) {
+      var b = el('button', { class: cls, type: 'button', text: text });
+      b.addEventListener('click', onClick);
+      controls.appendChild(b);
+      return b;
+    };
+    var tabs = slides.map(function (s, i) {
+      return button(s.getAttribute('data-slide'), 'pill', function () { playing = false; go(i); });
+    });
+    var toggle = button('', 'btn btn--outline-light btn--small', function () { playing = !playing; go(at); });
+
+    var go = function (i) {
+      at = (i + slides.length) % slides.length;
+      slides.forEach(function (s, k) { s.classList.toggle('is-on', k === at); });
+      tabs.forEach(function (b, k) { b.setAttribute('aria-pressed', k === at ? 'true' : 'false'); });
+      toggle.textContent = playing ? 'Pause' : 'Play';
+      clearTimeout(timer);
+      if (playing && !held) timer = setTimeout(function () { go(at + 1); }, 9000);
+    };
+
+    /* it waits while someone is reading it or using the buttons */
+    var hold = function (on) { return function () { held = on; go(at); }; };
+    var stage = show.querySelector('.slides__stage');
+    stage.addEventListener('mouseenter', hold(true));
+    stage.addEventListener('mouseleave', hold(false));
+
+    show.classList.add('is-live');
+    controls.hidden = false;
+    go(0);
+  }
+
   /* ── the latest issue of Gerdie's Weekly ───────────────── */
 
   var weekly = document.querySelector('[data-home-weekly]');
