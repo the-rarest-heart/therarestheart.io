@@ -179,3 +179,4 @@ Do not copy the note text here, only what happened.
 | 2026-12-02 | Site redesign to match the alignment handoff (people mission first, Time back room, new previews, sitemap); unrelated /safe page removed | Site | Live |
 | 2026-12-02 | Reported done: /safe cache purge, Google Search Console, Meta Sharing Debugger, launch post (platforms not recorded). /safe still answered afterward | Site | Live |
 | 2026-12-02 | Homepage: Gerdie beside TheGERD and the guide section, "What TheGERD can do" slide show; /safe blocked in the worker | Site | Live |
+| 2026-12-02 | Homepage heading changed to "Gerdie's a guide, not a mascot." | Site | Live |
