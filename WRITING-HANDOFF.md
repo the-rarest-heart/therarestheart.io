@@ -177,3 +177,5 @@ Do not copy the note text here, only what happened.
 | 2026-11-13 | Gerdie's Weekly: November 9, 2026, archive only, no email | Weekly | Live, dated Nov 9 |
 | 2026-11-16 | Gerdie's Weekly: November 16, 2026 formatted at `/home/rarestheart/gerdies-weekly/2026-11-16-issue.txt`; send status not recorded | Weekly | Ask Kelvin |
 | 2026-12-02 | Site redesign to match the alignment handoff (people mission first, Time back room, new previews, sitemap); unrelated /safe page removed | Site | Live |
+| 2026-12-02 | Reported done: /safe cache purge, Google Search Console, Meta Sharing Debugger, launch post (platforms not recorded). /safe still answered afterward | Site | Live |
+| 2026-12-02 | Homepage: Gerdie beside TheGERD and the guide section, "What TheGERD can do" slide show; /safe blocked in the worker | Site | Live |
