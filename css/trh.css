@@ -1429,7 +1429,7 @@ a.thread:hover { transform: translateY(-3px) rotate(-0.35deg); box-shadow: 0 14p
 /* ── TheGERD: Gerdie beside the description, and the slide show ──
    With no script every slide is simply listed, one under the other. */
 .gerd-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
-.gerd-intro img { width: 130px; height: auto; flex: 0 0 auto; background: var(--white); border-radius: var(--radius); padding: 10px; }
+.gerd-intro img { width: 130px; height: auto; flex: 0 0 auto; }
 .gerd-intro .lede { flex: 1 1 280px; }
 .slides__stage { display: grid; gap: 18px; }
 .slide { color: var(--ink); }

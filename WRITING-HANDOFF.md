@@ -181,3 +181,4 @@ Do not copy the note text here, only what happened.
 | 2026-12-02 | Homepage: Gerdie beside TheGERD and the guide section, "What TheGERD can do" slide show; /safe blocked in the worker | Site | Live |
 | 2026-12-02 | Homepage heading changed to "Gerdie's a guide, not a mascot." | Site | Live |
 | 2026-12-02 | Removed the Gerdie picture from the "guide, not a mascot" banner | Site | Live |
+| 2026-12-04 | Removed the white box behind Gerdie in the TheGERD section so Gerdie sits on black | Site | Live |
