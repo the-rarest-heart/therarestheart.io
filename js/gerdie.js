@@ -232,9 +232,8 @@
       };
     }
     view('Which one sounds like your week?', [
-      link('I want my time back', 'notes.html'),
+      action('I want my time back', choose('build')),
       action('I’m new to this', choose('write')),
-      action('I work in IT', choose('build')),
       action('I just want what works', choose('find')),
       back(),
     ]);
