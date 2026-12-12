@@ -46,7 +46,7 @@
     return value;
   }
 
-  var root, form, pad, status, noteLine, opener, noteSlug = '';
+  var root, form, pad, status, noteLine, opener, noteSlug = '', source = '', heading, kelvinLine, more;
 
   function build() {
     var chips = el('div', { class: 'compose__rooms', role: 'radiogroup', 'aria-label': 'Which board' },
@@ -61,7 +61,8 @@
     noteLine = el('p', { class: 'compose__note', hidden: '' });
 
     form = el('form', { class: 'compose__form', novalidate: '' }, [
-      el('h2', { class: 'compose__title', id: 'compose-title', text: 'Stick a question on the wall' }),
+      (heading = el('h2', { class: 'compose__title', id: 'compose-title', text: 'Stick a question on the wall' })),
+      (kelvinLine = el('p', { class: 'compose__note', hidden: '', text: 'Kelvin gets an email with your question. Add your email under More options if you want him to reply to you directly.' })),
       noteLine,
       el('fieldset', { class: 'compose__set' }, [el('legend', { text: 'Which board' }), chips]),
       el('label', { class: 'compose__field' }, [
@@ -82,7 +83,7 @@
           el('span', { text: 'I’m new to this. Pin it to the top.' }),
         ]),
       ]),
-      el('details', { class: 'compose__more' }, [
+      (more = el('details', { class: 'compose__more' }, [
         el('summary', { text: 'More options' }),
         el('label', { class: 'compose__field' }, [
           el('span', { text: 'Email, private, only if a reply needs to reach you' }),
@@ -93,7 +94,7 @@
           el('a', { href: 'commons.html#full', 'data-compose-skip': '', text: 'Use the full form' }),
           '.',
         ]),
-      ]),
+      ])),
       el('div', { class: 'compose__hp', 'aria-hidden': 'true' }, [
         el('label', {}, ['Leave this empty', el('input', { name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' })]),
       ]),
@@ -144,6 +145,11 @@
     Array.prototype.forEach.call(form.room, function (r) { r.checked = r.value === (room || 'ask'); });
     if (opts.ask) form.title.value = String(opts.ask).slice(0, 140);
     form.title.placeholder = opts.hint || 'Say it the way you’d say it out loud';
+
+    source = opts.source === 'gerdie' ? 'gerdie' : '';
+    heading.textContent = source ? 'Gerdie will pass this on' : 'Stick a question on the wall';
+    kelvinLine.hidden = !source;
+    more.open = !!source;
 
     noteSlug = opts.note || '';
     noteLine.hidden = true;
@@ -203,6 +209,7 @@
         author: author,
         email: form.email.value.trim(),
         newHere: form.newHere.checked,
+        source: source,
         website: form.website.value,
       }),
     })

@@ -437,66 +437,10 @@
       .catch(function () { failed(mail, 'weekly.html', 'Read past issues'); });
   }
 
-  /* ── Gerdie's eyes follow you ─────────────────────────────
-     The SVG is fetched and put inline so the pupils can move. Pointer on a
-     computer; on a phone he looks where you tap and drifts with the scroll.
-     If anything fails, the plain <img> stays and he simply looks ahead. */
+  /* ── Gerdie's eyes follow you (js/eyes.js) ─────────────── */
 
   var eyesBox = document.querySelector('[data-gerdie-eyes]');
-  if (eyesBox && !still && window.fetch && window.DOMParser) {
-    var img = eyesBox.querySelector('img');
-    fetch(img.getAttribute('src'))
-      .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
-      .then(function (txt) {
-        var svg = new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement;
-        if (!svg || svg.nodeName.toLowerCase() !== 'svg') return;
-        svg = document.importNode(svg, true);
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', img.getAttribute('alt'));
-        svg.setAttribute('class', 'hero__svg');
-        svg.removeAttribute('width');
-        svg.removeAttribute('height');
-        img.replaceWith(svg);
-
-        var movers = Array.prototype.slice.call(svg.querySelectorAll('.pupil, .glint'));
-        var base = movers.map(function (m) { return m.getAttribute('transform') || ''; });
-        var reach = 7;      /* how far a pupil can travel, in screen pixels at full size */
-        var target = null, frame = 0;
-
-        function look() {
-          frame = 0;
-          if (!target) return;
-          var box = svg.getBoundingClientRect();
-          var cx = box.left + box.width * 0.5;
-          var cy = box.top + box.height * 0.22;   /* the eyes sit high on the heart */
-          var dx = target.x - cx, dy = target.y - cy;
-          var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-          var pull = Math.min(1, dist / 260);
-          var scale = box.width / 300;
-          var sx = dx / dist * reach * pull * scale;
-          var sy = dy / dist * reach * pull * scale;
-
-          movers.forEach(function (m, i) {
-            var ctm = m.parentNode.getScreenCTM && m.parentNode.getScreenCTM();
-            if (!ctm) return;
-            var det = ctm.a * ctm.d - ctm.b * ctm.c || 1;
-            var lx = (ctm.d * sx - ctm.c * sy) / det;
-            var ly = (-ctm.b * sx + ctm.a * sy) / det;
-            m.setAttribute('transform', 'translate(' + lx.toFixed(2) + ' ' + ly.toFixed(2) + ') ' + base[i]);
-          });
-        }
-        function aim(x, y) {
-          target = { x: x, y: y };
-          if (!frame) frame = requestAnimationFrame(look);
-        }
-        window.addEventListener('pointermove', function (e) { aim(e.clientX, e.clientY); }, { passive: true });
-        window.addEventListener('pointerdown', function (e) { aim(e.clientX, e.clientY); }, { passive: true });
-        /* on a phone, scrolling down makes him glance down the page */
-        window.addEventListener('scroll', function () {
-          if (window.matchMedia('(hover: hover)').matches) return;
-          aim(window.innerWidth / 2, window.innerHeight * 0.9);
-        }, { passive: true });
-      })
-      .catch(function () { /* the plain image stays */ });
+  if (eyesBox && window.TRHEyes) {
+    window.TRHEyes.follow(eyesBox, { className: 'hero__svg', reach: 7, eyeY: 0.22, scrollLook: true });
   }
 })();
