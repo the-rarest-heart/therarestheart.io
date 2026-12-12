@@ -58,92 +58,136 @@
     container.hidden = !message;
   }
 
-  /* ── room list ────────────────────────────────────────── */
+  /* ── the six boards ───────────────────────────────────── */
 
-  var list = document.querySelector('[data-commons-list]');
+  var ROOMS = [
+    { id: 'ask', label: 'Ask anything', blurb: 'Questions you think are too basic. They are not.' },
+    { id: 'time', label: 'Time back', blurb: 'Tools and habits that free up hours for learning, family, and side projects.' },
+    { id: 'setup', label: 'Show your setup', blurb: 'What you run every day, however unglamorous.' },
+    { id: 'comply', label: 'Compliance corner', blurb: 'Audits, policies, and the paperwork nobody enjoys.' },
+    { id: 'wins', label: 'Wins and warnings', blurb: 'What worked, and what went wrong so it does not go wrong twice.' },
+    { id: 'build', label: 'Build along', blurb: 'Following the builds, and sharing your own.' },
+  ];
+  /* An easy first question for a board with little on it. */
+  var STARTERS = {
+    ask: 'What\u2019s a tech word you nod along to but couldn\u2019t explain?',
+    time: 'What\u2019s one thing you\u2019d automate if you knew how?',
+    setup: 'What\u2019s on your desk right now? Phone photos count.',
+    comply: 'What paperwork do you dread every year?',
+    wins: 'What worked this week, or what broke so nobody else has to learn it the hard way?',
+    build: 'What are you building, even if it\u2019s half done?',
+  };
 
-  if (list) {
-    var pills = document.querySelectorAll('[data-commons-room]');
-    var count = document.querySelector('[data-commons-count]');
-    var room = 'all';
+  var boardsRoot = document.querySelector('[data-commons-boards]');
 
-    function threadCard(t) {
-      var meta = el('div', { class: 'thread__meta' });
-      if (t.newHere) meta.appendChild(el('span', { class: 'badge badge--new', text: 'New here' }));
-      if (t.status === 'answered') meta.appendChild(el('span', { class: 'badge', text: 'Answered' }));
-      meta.appendChild(el('span', { text: roomLabel(t.room) }));
+  if (boardsRoot) {
+    var view = document.querySelector('[data-board-view]');
+    var wall = document.querySelector('[data-board-wall]');
+    var label = document.querySelector('[data-board-label]');
+    var blurb = document.querySelector('[data-board-blurb]');
+    var countLine = document.querySelector('[data-board-count]');
+    var back = document.querySelector('[data-board-back]');
 
-      return el('a', { class: 'thread', href: 'thread.html?id=' + t.id }, [
-        meta,
-        el('h3', { text: t.title }),
-        el('p', {
-          class: 'muted',
-          text: t.author + ' · ' + t.replyCount + (t.replyCount === 1 ? ' reply' : ' replies') + ' · ' + when(t.updatedAt),
-        }),
-      ]);
+    function roomById(id) {
+      for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].id === id) return ROOMS[i];
+      return null;
     }
 
-    var ROOM_LABELS = {};
-    function roomLabel(id) { return ROOM_LABELS[id] || id; }
+    function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-    function load() {
-      window.TRHMotion.skeletons(list, 'thread', 4);
+    function drawBoards(threads) {
+      boardsRoot.innerHTML = '';
+      boardsRoot.removeAttribute('aria-busy');
+      ROOMS.forEach(function (r, i) {
+        var mine = threads.filter(function (t) { return t.room === r.id; });
+        var latest = mine.reduce(function (m, t) { return !m || t.updatedAt > m ? t.updatedAt : m; }, '');
+        var minis = el('span', { class: 'room-board__notes', 'aria-hidden': 'true' });
+        mine.slice(0, 3).forEach(function (t, k) {
+          minis.appendChild(el('span', { class: 'room-board__mini' + (t.newHere ? ' room-board__mini--pinned' : ''), style: '--r:' + [-3, 2, -1][k] + 'deg', text: t.title }));
+        });
+        if (!mine.length) {
+          minis.appendChild(el('span', { class: 'room-board__mini room-board__mini--starter', style: '--r:2deg', text: STARTERS[r.id] }));
+        }
+        var meta = mine.length
+          ? plural(mine.length, 'thread', 'threads') + (mine.length >= 100 ? '+' : '') + ', last note ' + when(latest)
+          : 'Nobody\u2019s posted yet. Be the first.';
+        var board = el('button', {
+          class: 'room-board room-tint--' + r.id,
+          type: 'button',
+          style: '--r:' + [-0.6, 0.5, -0.3, 0.7, -0.5, 0.4][i] + 'deg',
+          'aria-label': r.label + '. ' + meta + '. Open this board.',
+        }, [
+          el('span', { class: 'room-board__tape', text: r.label }),
+          el('span', { class: 'room-board__blurb', text: r.blurb }),
+          minis,
+          el('span', { class: 'room-board__meta', text: meta }),
+        ]);
+        board.addEventListener('click', function () { showRoom(r.id, true); });
+        boardsRoot.appendChild(board);
+      });
+    }
 
-      api('/threads?room=' + encodeURIComponent(room))
+    function showBoards(push) {
+      view.hidden = true;
+      boardsRoot.hidden = false;
+      if (push) history.pushState({}, '', 'commons.html#rooms');
+      loadBoards();
+    }
+
+    function showRoom(id, push) {
+      var r = roomById(id);
+      if (!r) return;
+      boardsRoot.hidden = true;
+      view.hidden = false;
+      view.className = 'board-view room-tint--' + r.id;
+      label.textContent = r.label;
+      blurb.textContent = r.blurb;
+      countLine.textContent = 'Reading the board\u2026';
+      wall.innerHTML = '';
+      if (push) history.pushState({ room: id }, '', 'commons.html?room=' + id + '#rooms');
+      document.getElementById('rooms').scrollIntoView({ block: 'start', behavior: window.TRHMotion && window.TRHMotion.still ? 'auto' : 'smooth' });
+      label.focus({ preventScroll: true });
+
+      api('/threads?room=' + encodeURIComponent(id) + '&limit=100')
         .then(function (data) {
-          list.innerHTML = '';
-          list.removeAttribute('aria-busy');
-
-          if (!data.threads.length) {
-            list.appendChild(el('div', { class: 'panel panel--paper stack stack--sm' }, [
-              el('h3', { class: 'h-card', text: 'Nothing here yet.' }),
-              el('p', { class: 'muted', text: 'Be the first. A question with no answer is still useful to the next person who searches for it.' }),
-            ]));
-          } else {
-            var cards = data.threads.map(function (t) {
-              var node = threadCard(t);
-              list.appendChild(node);
-              return node;
-            });
-            window.TRHMotion.reveal(cards);
-          }
-
-          if (count) {
-            count.textContent = 'Showing ' + data.threads.length +
-              (data.threads.length === 1 ? ' thread' : ' threads') +
-              (room === 'all' ? '.' : ' in ' + roomLabel(room) + '.');
-          }
+          var threads = data.threads || [];
+          countLine.textContent = threads.length
+            ? plural(threads.length, 'question', 'questions') + ' on this board. Pinned ones are from people new to this.'
+            : 'Nothing on this board yet.';
+          window.TRHDesk.stickyWall(wall, threads, {
+            room: id,
+            starter: threads.length < 3 ? STARTERS[id] : '',
+            blankTitle: 'Stick a question on this board.',
+            blankFoot: 'Tap to write one',
+          });
         })
         .catch(function (err) {
-          list.innerHTML = '';
-          list.removeAttribute('aria-busy');
-          list.appendChild(el('div', { class: 'panel panel--paper stack stack--sm' }, [
-            el('h3', { class: 'h-card', text: 'The Commons is not reachable.' }),
-            el('p', { class: 'muted', text: err.message }),
-          ]));
+          countLine.textContent = 'This board would not load. ' + err.message;
         });
     }
 
-    Array.prototype.forEach.call(pills, function (pill) {
-      ROOM_LABELS[pill.getAttribute('data-commons-room')] = pill.textContent.trim();
-      pill.addEventListener('click', function () {
-        room = pill.getAttribute('data-commons-room');
-        Array.prototype.forEach.call(pills, function (p) {
-          p.setAttribute('aria-pressed', p === pill ? 'true' : 'false');
-        });
-        load();
-      });
+    function loadBoards() {
+      api('/threads?room=all&limit=100')
+        .then(function (data) { drawBoards(data.threads || []); })
+        .catch(function () { drawBoards([]); });
+    }
+
+    back.addEventListener('click', function () { showBoards(true); });
+    window.addEventListener('popstate', function () {
+      var r = new URLSearchParams(window.location.search).get('room');
+      if (roomById(r)) showRoom(r, false); else showBoards(false);
     });
 
-    api('/rooms').then(function (data) {
-      data.rooms.forEach(function (r) { ROOM_LABELS[r.id] = r.label; });
-    }).catch(function () { /* labels fall back to the pill text */ });
+    var first = new URLSearchParams(window.location.search).get('room');
+    if (roomById(first)) { loadBoards(); showRoom(first, false); } else loadBoards();
+  }
 
-    load();
+  /* ── the full form (files, and no JavaScript fallback) ─── */
 
-    /* new thread */
-    var form = document.querySelector('[data-new-thread]');
-    if (form) {
+  var fullForm = document.querySelector('[data-new-thread]');
+  if (fullForm) {
+    var form = fullForm;
+    {
       var status = form.querySelector('[data-form-note]');
       var files = form.querySelector('[data-upload]');
       var picker = files ? window.TRHMedia.picker(files, {}) : null;

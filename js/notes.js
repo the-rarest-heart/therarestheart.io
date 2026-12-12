@@ -285,6 +285,8 @@
       var text = document.querySelector('[data-note-cta-text]');
       var list = document.querySelector('[data-note-cta-list]');
       var btn = document.querySelector('[data-note-cta-btn]');
+      var ask = document.querySelector('[data-note-ask]');
+      if (ask) ask.setAttribute('href', 'commons.html?note=' + encodeURIComponent(n.slug) + '#start');
       if (!text || !list || !btn) return;
 
       var threads = n.threads || [];

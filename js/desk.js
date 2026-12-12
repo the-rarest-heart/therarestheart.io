@@ -287,11 +287,32 @@
   var COLORS = ['var(--sticky-1)', 'var(--sticky-2)', 'var(--sticky-3)', 'var(--sticky-4)', 'var(--sticky-5)', 'var(--sticky-6)'];
   var TILTS = [-3, 2.5, -1.5, 3.5, -2.5, 1.5];
 
-  function stickyWall(box, threads) {
+  /* opts: { room, starter, blankTitle, blankFoot } */
+  function stickyWall(box, threads, opts) {
+    opts = opts || {};
     ready(box);
+    box.classList.remove('is-dropped', 'is-settled');
     var notes = [];
+    var at = 0;
 
-    threads.forEach(function (t, i) {
+    if (opts.starter) {
+      box.appendChild(el('button', {
+        class: 'sticky sticky--starter',
+        type: 'button',
+        'data-compose': '',
+        'data-compose-room': opts.room || '',
+        'data-compose-hint': opts.starter,
+        style: '--c:#FFFFFF;--r:1.5deg;--d:0ms',
+      }, [el('span', { class: 'sticky__face' }, [
+        el('span', { class: 'sticky__tag sticky__tag--starter', text: 'Starter question' }),
+        el('span', { class: 'sticky__title', text: opts.starter }),
+        el('span', { class: 'sticky__foot', text: 'Tap to answer it with a thread' }),
+      ])]));
+      at = 1;
+    }
+
+    threads.forEach(function (t, j) {
+      var i = j + at;
       var answers = Math.min(t.replyCount || 0, 4);
       var under = [];
       for (var k = answers; k >= 1; k--) {
@@ -303,7 +324,7 @@
       }
       var replies = t.replyCount === 1 ? '1 answer stuck on' : t.replyCount + ' answers stuck on';
       var note = el('a', {
-        class: 'sticky',
+        class: 'sticky' + (t.newHere ? ' sticky--pinned' : ''),
         href: 'thread.html?id=' + t.id,
         style: '--c:' + COLORS[i % COLORS.length] + ';--r:' + TILTS[i % TILTS.length] + 'deg;--d:' + (i * 140) + 'ms',
       }, under.concat([
@@ -317,13 +338,14 @@
       box.appendChild(note);
     });
 
+    var n = threads.length + at;
     var blank = el('a', {
       class: 'sticky sticky--blank',
-      href: 'commons.html#start',
-      style: '--r:-1deg;--d:' + (threads.length * 140 + 200) + 'ms',
+      href: 'commons.html' + (opts.room ? '?room=' + opts.room : '') + '#start',
+      style: '--r:-1deg;--d:' + (n * 140 + 200) + 'ms',
     }, [el('span', { class: 'sticky__face' }, [
-      el('span', { class: 'sticky__title', text: 'Your question goes here.' }),
-      el('span', { class: 'sticky__foot', text: 'Tap to stick one on' }),
+      el('span', { class: 'sticky__title', text: opts.blankTitle || 'Your question goes here.' }),
+      el('span', { class: 'sticky__foot', text: opts.blankFoot || 'Tap to stick one on' }),
     ])]);
     notes.push(blank);
     box.appendChild(blank);
@@ -332,9 +354,11 @@
     onSight(box, function () {
       box.classList.add('is-dropped');
       /* once everything has landed, hand transform back to hover */
-      setTimeout(function () { box.classList.add('is-settled'); }, threads.length * 140 + 1900);
-    }, 0.25);
+      setTimeout(function () { box.classList.add('is-settled'); }, n * 140 + 1900);
+    }, 0.15);
   }
+
+  window.TRHDesk = { stickyWall: stickyWall };
 
   /* ── Gerdie's Weekly: a letter folded in three ───────────── */
 
