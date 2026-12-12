@@ -412,9 +412,10 @@ async function subscribe(db, request, env) {
 async function listGlossary(db) {
   try {
     const { results } = await db
-      .prepare('SELECT id, term, meaning FROM glossary ORDER BY term COLLATE NOCASE')
+      .prepare('SELECT id, term, meaning, created_at FROM glossary ORDER BY term COLLATE NOCASE')
       .all();
-    return json({ terms: results });
+    // addedAt lets the Weekly page put this week's new words first.
+    return json({ terms: results.map((t) => ({ id: t.id, term: t.term, meaning: t.meaning, addedAt: t.created_at || '' })) });
   } catch (e) {
     return json({ terms: [] });
   }

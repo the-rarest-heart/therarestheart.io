@@ -94,6 +94,10 @@ A plain-English weekly tech review for non-technical readers. Fun, warm, excitin
 **Issue shape**
 
 1. Title: `Gerdie's Weekly: Month D, YYYY` (the Monday it is sent)
+   **One line for the card (the summary):** one thing to expect inside, written to make
+   someone open it. It is the line that slides out of the envelope on the Weekly page,
+   so never the generic "What the Commons needs to know about tech this week."
+   Example: "Nvidia's boss quit, then got his job back. Here's why your retirement account noticed."
 2. Five stories, each: `## N. Headline in plain words`, then `What it is:`,
    `Why it matters to you:`, `Try this:` and `Source: [Name](https://real-address)`
 3. `## Market Watch`: one line saying which closes it covers (Friday close to Friday
@@ -101,7 +105,7 @@ A plain-English weekly tech review for non-technical readers. Fun, warm, excitin
    what moved it, `Why it matters:`, and a source. Cover big tech players and a few
    up-and-comers worth watching
 4. `This is news, not investment advice.`
-5. `## Word of the Week: the word`, a plain definition with a comparison, and the same
+5. `## Word of the Week: the word` (never one an earlier issue taught; the back office checks), a plain definition with a comparison, and the same
    word added to the glossary
 6. `Love.`
 

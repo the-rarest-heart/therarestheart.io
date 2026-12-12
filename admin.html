@@ -3,87 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moderation | The Commons</title>
+<title>Back office | The Rarest Heart</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/trh.css">
+<link rel="stylesheet" href="css/desk.css">
+<link rel="stylesheet" href="css/admin.css">
 </head>
-<body>
+<body class="admin">
 
-<header class="nav">
-  <div class="nav__inner">
-    <a class="nav__brand" href="index.html">
-      <img src="images/rh-logo.png" alt="The Rarest Heart">
-      <span>The Rarest Heart</span>
+<!-- ░░ GATE ░░ -->
+<div class="gate" data-gate>
+  <form class="gate__card" data-gate-form>
+    <img src="images/rh-logo.png" alt="The Rarest Heart" class="gate__logo">
+    <h1 class="gate__title">Back office</h1>
+    <p class="gate__lead">Paste your admin token. It's kept for this tab only and never written to disk.</p>
+    <div class="field">
+      <label for="tok">Admin token</label>
+      <input id="tok" type="password" autocomplete="off" required>
+    </div>
+    <p class="muted form-error" data-gate-note role="alert" hidden></p>
+    <button class="btn btn--primary btn--block" type="submit">Unlock</button>
+  </form>
+</div>
+
+<!-- ░░ THE BACK OFFICE ░░ -->
+<div class="office" data-mod hidden>
+  <aside class="office__side">
+    <a class="office__brand" href="index.html" title="Open the site">
+      <img src="images/rh-logo.png" alt="">
+      <span>Back office</span>
     </a>
-    <nav class="nav__actions" aria-label="Main">
-      <a href="commons.html">The Commons</a>
-      <button class="btn btn--ghost btn--small" type="button" data-sign-out>Sign out</button>
+    <nav class="office__nav" aria-label="Back office" data-office-nav>
+      <button type="button" data-go="today"><span class="office__ico" aria-hidden="true">&#9728;</span>Today</button>
+      <button type="button" data-go="write"><span class="office__ico" aria-hidden="true">&#9998;</span>Write</button>
+      <button type="button" data-go="notes"><span class="office__ico" aria-hidden="true">&#9776;</span>Notes</button>
+      <button type="button" data-go="commons"><span class="office__ico" aria-hidden="true">&#9635;</span>Commons<span class="office__badge" data-badge-commons hidden></span></button>
+      <button type="button" data-go="glossary"><span class="office__ico" aria-hidden="true">Aa</span>Glossary</button>
+      <button type="button" data-go="subscribers"><span class="office__ico" aria-hidden="true">@</span>Subscribers</button>
     </nav>
-  </div>
-</header>
-
-<main class="section">
-  <div class="wrap stack stack--lg">
-
-    <div class="stack stack--sm">
-      <p class="eyebrow">Moderation</p>
-      <h1 class="h-sect">The Commons, from the back.</h1>
-      <p class="muted">Hide, pin, edit or delete any thread. Hidden threads disappear from the public rooms but stay in the database until you delete them.</p>
+    <div class="office__foot">
+      <a href="index.html">View the site</a>
+      <button type="button" class="office__out" data-sign-out>Sign out</button>
     </div>
+  </aside>
 
-    <!-- ░░ GATE ░░ -->
-    <div class="panel" data-gate>
-      <form class="stack" data-gate-form>
-        <div class="stack stack--sm">
-          <p class="eyebrow">Admin token</p>
-          <p class="muted">The value you set with <code>wrangler secret put ADMIN_TOKEN</code>. It's kept for this tab only and never written to disk.</p>
-        </div>
-        <div class="field">
-          <label for="tok">Token</label>
-          <input id="tok" type="password" autocomplete="off" required>
-        </div>
-        <p class="muted form-error" data-gate-note role="alert" hidden></p>
-        <button class="btn btn--primary" type="submit">Unlock</button>
-      </form>
-    </div>
+  <main class="office__main" id="main">
+    <p class="sr-only" data-status aria-live="polite"></p>
 
-    <!-- ░░ PANEL ░░ -->
-    <div class="stack stack--lg" data-mod hidden>
-      <div class="row" style="align-items: flex-end; gap: 20px">
-        <div class="row__main">
-          <div class="field" style="max-width: 20em">
-            <label for="room-filter">Room</label>
-            <select id="room-filter" data-room-filter>
-              <option value="all">Everything</option>
-              <option value="ask">Ask anything</option>
-              <option value="time">Time back</option>
-              <option value="setup">Show your setup</option>
-              <option value="comply">Compliance corner</option>
-              <option value="wins">Wins &amp; warnings</option>
-              <option value="build">Build along</option>
-            </select>
+    <!-- TODAY -->
+    <section class="office__sec" data-sec="today" aria-labelledby="h-today">
+      <header class="office__head">
+        <h1 id="h-today" data-today-hello>Today</h1>
+        <p class="office__sub" data-today-sub>Here's where things stand.</p>
+      </header>
+      <div class="stats" data-today-stats></div>
+      <div class="today__cols">
+        <div class="today__col">
+          <h2 class="office__h2">Needs you</h2>
+          <div class="list" data-today-needs><p class="muted">Loading&hellip;</p></div>
+        </div>
+        <div class="today__col">
+          <h2 class="office__h2">Since you were last here</h2>
+          <div class="list" data-today-recent><p class="muted">Loading&hellip;</p></div>
+          <h2 class="office__h2">Quick start</h2>
+          <div class="quick">
+            <button type="button" class="quick__btn" data-quick="write">Write a field note</button>
+            <button type="button" class="quick__btn" data-quick="weekly">Start this week's Weekly</button>
+            <button type="button" class="quick__btn" data-go="glossary">Add a word</button>
           </div>
-        </div>
-        <div class="row__side" style="flex: 0 0 auto">
-          <p class="muted" data-status aria-live="polite"></p>
         </div>
       </div>
+    </section>
 
-      <!-- ░░ WRITE A NOTE ░░ -->
-      <div class="panel" data-note-editor>
-        <form class="stack" data-note-form>
-          <div class="stack stack--sm">
-            <p class="eyebrow" data-note-mode>Write a note</p>
-            <p class="muted">Blank line between paragraphs. Save it as a draft and finish it later, or publish it now.</p>
-          </div>
+    <!-- WRITE -->
+    <section class="office__sec" data-sec="write" aria-labelledby="h-write" hidden>
+      <header class="office__head office__head--row">
+        <div>
+          <h1 id="h-write" data-note-mode>Write a note</h1>
+          <p class="office__sub">Pick it up, then type right on it.</p>
+        </div>
+        <div class="seg" role="tablist" aria-label="Write or preview">
+          <button type="button" role="tab" aria-selected="true" data-desk-tab="write">Write</button>
+          <button type="button" role="tab" aria-selected="false" data-desk-tab="preview">Flip it over</button>
+        </div>
+      </header>
 
-          <div class="form-row">
-            <div class="field">
+      <div class="pickup" role="radiogroup" aria-label="What are you writing" data-desk-pick>
+        <button type="button" role="radio" class="pickup__item pickup__item--write" data-kind="write" aria-checked="true"><span class="pickup__obj"></span>Writing</button>
+        <button type="button" role="radio" class="pickup__item pickup__item--find" data-kind="find" aria-checked="false"><span class="pickup__obj"></span>Research</button>
+        <button type="button" role="radio" class="pickup__item pickup__item--build" data-kind="build" aria-checked="false"><span class="pickup__obj"></span>Build log</button>
+        <button type="button" role="radio" class="pickup__item pickup__item--weekly" data-kind="weekly" aria-checked="false"><span class="pickup__obj"></span>Gerdie's Weekly</button>
+      </div>
+
+      <div class="deskwrap">
+        <form class="writing" data-note-form data-desk-kind="write">
+          <div class="writing__meta">
+            <div class="field writing__kind">
               <label for="n-kind">Kind</label>
               <select id="n-kind" name="kind" required>
                 <option value="write">Writing</option>
@@ -101,95 +121,168 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="n-title">Title</label>
-            <input id="n-title" name="title" type="text" placeholder="Say it the way you would say it out loud" required maxlength="160">
-          </div>
+          <div class="writing__surface" data-desk-surface>
+            <p class="writing__letterhead" aria-hidden="true">Gerdie's Weekly</p>
+            <label class="sr-only" for="n-title">Title</label>
+            <textarea class="writing__title" id="n-title" name="title" rows="1" placeholder="Say it the way you'd say it out loud" required maxlength="160"></textarea>
+            <label class="sr-only" for="n-summary">One line for the card</label>
+            <input class="writing__summary" id="n-summary" name="summary" type="text" placeholder="One line for the card" maxlength="400">
+            <p class="writing__hint" data-summary-hint>The sentence that makes someone open it.</p>
 
-          <div class="field">
-            <label for="n-summary">One line for the card</label>
-            <input id="n-summary" name="summary" type="text" placeholder="The sentence that makes someone open it" maxlength="400">
-          </div>
+            <div class="cards" data-weekly-builder hidden></div>
 
-          <div class="field">
-            <label for="n-body">The note</label>
-            <textarea id="n-body" name="body" rows="14" placeholder="Write it here." required></textarea>
-            <p class="muted small">A line starting <code>## </code> is a heading. <code>**bold**</code> is bold. <code>[the words](https://the-address)</code> is a link.</p>
-            <div class="pills">
-              <button class="btn btn--ghost btn--small" type="button" data-chart-template>Add a chart</button>
-            </div>
-            <p class="muted small">A chart is a few lines with no blank line inside. Each bar is <code>name | number</code>, and a third part after another <code>|</code> is the words to show instead of the number.</p>
-          </div>
-
-          <div class="stack stack--sm" data-weekly-help hidden>
-            <p class="muted">Gerdie's Weekly goes to email first. <strong>Save it as a draft</strong>, then use <strong>Preview the email</strong>, <strong>Send me a test</strong> and <strong>Email it to subscribers</strong> on its row below. It reaches the site 6 days after it is emailed. <strong>Publish</strong> puts it on the site now without emailing anyone.</p>
-            <div class="pills">
-              <button class="btn btn--ghost btn--small" type="button" data-weekly-template>Start from the template</button>
+            <div class="writing__bodywrap" data-body-wrap>
+              <label class="sr-only" for="n-body">The note</label>
+              <textarea class="writing__body" id="n-body" name="body" rows="16" placeholder="Start writing." required></textarea>
             </div>
           </div>
 
-          <div class="field">
-            <label>Files</label>
-            <div class="stack stack--sm" data-note-existing></div>
-            <div data-note-upload></div>
-            <p class="muted small">A line of its own reading <code>[media:1]</code> drops the first
-              file in at that point in the note. Anything you don't place that way sits at the end.</p>
+          <div class="writing__preview" data-desk-preview hidden></div>
+
+          <div class="writing__tools">
+            <button class="tool" type="button" data-chart-template>Add a chart</button>
+            <div data-weekly-help hidden>
+              <button class="tool" type="button" data-weekly-template>Start from the template</button>
+            </div>
+            <details class="tool tool--files">
+              <summary>Files</summary>
+              <div class="stack stack--sm" data-note-existing></div>
+              <div data-note-upload></div>
+              <p class="muted small">A line of its own reading <code>[media:1]</code> puts the first file at that point in the note.</p>
+            </details>
+            <details class="tool tool--help">
+              <summary>Formatting</summary>
+              <p class="muted small">A line starting <code>## </code> is a heading. <code>**bold**</code> is bold. <code>[the words](https://the-address)</code> is a link. A chart is a few lines with no blank line inside, each bar <code>name | number</code>.</p>
+            </details>
           </div>
 
-          <div class="pills">
+          <div class="writing__acts">
             <button class="btn btn--primary" type="submit" data-note-publish>Publish</button>
             <button class="btn btn--ghost" type="button" data-note-draft>Save as draft</button>
             <button class="btn btn--ghost" type="button" data-note-cancel hidden>Cancel edit</button>
+            <p class="writing__saved" data-desk-autosave aria-live="polite"></p>
           </div>
           <p class="muted" data-note-note hidden></p>
         </form>
-      </div>
 
-      <div class="stack stack--sm">
-        <p class="eyebrow">Your notes</p>
-        <div class="stack stack--sm" data-note-rows></div>
+        <aside class="margin" aria-label="Gerdie's notes on this draft" data-desk-margin>
+          <div class="margin__head">
+            <img src="images/gerdie-head.svg" alt="">
+            <p>Gerdie's notes</p>
+          </div>
+          <div class="margin__body" data-desk-checks><p class="muted">Start typing and I'll keep an eye on it.</p></div>
+        </aside>
       </div>
+    </section>
 
-      <!-- ░░ GERDIE'S GLOSSARY ░░ -->
-      <div class="panel stack" data-glossary-panel>
-        <form class="stack" data-term-form>
-          <div class="stack stack--sm">
-            <p class="eyebrow">Gerdie's glossary</p>
-            <p class="muted">A word saved here gets a dotted underline the first time it shows up in a note. A reader taps it and Gerdie gives your meaning. Saving a word that is already here replaces it.</p>
-          </div>
-          <div class="field">
-            <label for="g-term">Word or phrase</label>
-            <input id="g-term" name="term" type="text" placeholder="headless" required minlength="2" maxlength="60">
-          </div>
-          <div class="field">
-            <label for="g-meaning">What it means, in a sentence</label>
-            <textarea id="g-meaning" name="meaning" rows="3" placeholder="Say it the way you would to a friend" required minlength="10" maxlength="400"></textarea>
-          </div>
-          <div class="pills">
-            <button class="btn btn--primary" type="submit">Save the word</button>
-          </div>
-          <p class="muted" data-term-note hidden></p>
-        </form>
-        <div class="stack stack--sm" data-term-rows></div>
-      </div>
-
-      <div class="panel panel--paper stack stack--sm" data-subs-panel>
-        <p class="eyebrow">The list</p>
-        <p class="muted" data-subs-count>Counting&hellip;</p>
-        <div class="pills">
-          <button class="btn btn--ghost btn--small" type="button" data-subs-toggle>Show them</button>
-          <button class="btn btn--ghost btn--small" type="button" data-subs-csv>Download CSV</button>
+    <!-- NOTES -->
+    <section class="office__sec" data-sec="notes" aria-labelledby="h-notes" hidden>
+      <header class="office__head office__head--row">
+        <div>
+          <h1 id="h-notes">Notes</h1>
+          <p class="office__sub" data-notes-sub>Everything you've written.</p>
         </div>
-        <div class="stack stack--sm" data-subs-list hidden></div>
+        <button class="btn btn--primary" type="button" data-quick="write">New note</button>
+      </header>
+      <div class="filters">
+        <input type="search" class="filters__search" placeholder="Search titles" aria-label="Search notes" data-notes-q>
+        <div class="seg" role="group" aria-label="Kind" data-notes-kind>
+          <button type="button" aria-pressed="true" data-v="all">All</button>
+          <button type="button" aria-pressed="false" data-v="write">Writing</button>
+          <button type="button" aria-pressed="false" data-v="find">Research</button>
+          <button type="button" aria-pressed="false" data-v="build">Builds</button>
+          <button type="button" aria-pressed="false" data-v="weekly">Weekly</button>
+        </div>
+        <div class="seg" role="group" aria-label="Status" data-notes-status>
+          <button type="button" aria-pressed="true" data-v="all">Any</button>
+          <button type="button" aria-pressed="false" data-v="live">Live</button>
+          <button type="button" aria-pressed="false" data-v="draft">Drafts</button>
+        </div>
       </div>
+      <div class="table" data-note-rows></div>
+    </section>
 
-      <div class="stack" data-rows></div>
-    </div>
+    <!-- COMMONS -->
+    <section class="office__sec" data-sec="commons" aria-labelledby="h-commons" hidden>
+      <header class="office__head">
+        <h1 id="h-commons">Commons</h1>
+        <p class="office__sub" data-commons-sub>Every thread, hidden ones included.</p>
+      </header>
+      <div class="filters">
+        <input type="search" class="filters__search" placeholder="Search threads" aria-label="Search threads" data-threads-q>
+        <div class="field filters__room">
+          <label for="room-filter" class="sr-only">Board</label>
+          <select id="room-filter" data-room-filter>
+            <option value="all">Every board</option>
+            <option value="ask">Ask anything</option>
+            <option value="time">Time back</option>
+            <option value="setup">Show your setup</option>
+            <option value="comply">Compliance corner</option>
+            <option value="wins">Wins and warnings</option>
+            <option value="build">Build along</option>
+          </select>
+        </div>
+        <div class="seg" role="group" aria-label="Status" data-threads-status>
+          <button type="button" aria-pressed="true" data-v="all">All</button>
+          <button type="button" aria-pressed="false" data-v="unanswered">No replies</button>
+          <button type="button" aria-pressed="false" data-v="open">Open</button>
+          <button type="button" aria-pressed="false" data-v="answered">Answered</button>
+          <button type="button" aria-pressed="false" data-v="hidden">Hidden</button>
+        </div>
+      </div>
+      <div class="inbox" data-rows></div>
+    </section>
 
-  </div>
-</main>
+    <!-- GLOSSARY -->
+    <section class="office__sec" data-sec="glossary" aria-labelledby="h-glossary" hidden>
+      <header class="office__head">
+        <h1 id="h-glossary">Glossary</h1>
+        <p class="office__sub" data-terms-sub>Words Gerdie can translate. A word gets a dotted underline the first time it shows up in a note.</p>
+      </header>
+      <form class="termform" data-term-form>
+        <div class="field">
+          <label for="g-term">Word or phrase</label>
+          <input id="g-term" name="term" type="text" placeholder="headless" required minlength="2" maxlength="60" autocomplete="off">
+        </div>
+        <div class="field termform__meaning">
+          <label for="g-meaning">What it means, in a sentence</label>
+          <textarea id="g-meaning" name="meaning" rows="2" placeholder="Say it the way you would to a friend" required minlength="10" maxlength="400"></textarea>
+        </div>
+        <div class="termform__acts">
+          <button class="btn btn--primary" type="submit">Save the word</button>
+        </div>
+        <p class="termform__dup" data-term-dup hidden></p>
+        <p class="muted" data-term-note hidden></p>
+      </form>
+      <div class="filters">
+        <input type="search" class="filters__search" placeholder="Search words" aria-label="Search the glossary" data-terms-q>
+      </div>
+      <div class="table" data-term-rows></div>
+    </section>
 
+    <!-- SUBSCRIBERS -->
+    <section class="office__sec" data-sec="subscribers" aria-labelledby="h-subs" hidden>
+      <header class="office__head office__head--row">
+        <div>
+          <h1 id="h-subs">Subscribers</h1>
+          <p class="office__sub" data-subs-count>Counting&hellip;</p>
+        </div>
+        <div class="office__headacts">
+          <button class="btn btn--ghost btn--small" type="button" data-subs-toggle hidden>Show them</button>
+          <button class="btn btn--ghost" type="button" data-subs-csv>Download CSV</button>
+        </div>
+      </header>
+      <div class="table" data-subs-list></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+
+<script src="js/motion.js"></script>
 <script src="js/media.js"></script>
+<script src="js/notes.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/admin-desk.js"></script>
 </body>
 </html>

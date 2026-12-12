@@ -354,4 +354,7 @@
         });
     }
   }
+
+  /* the admin preview draws a note with exactly this renderer */
+  window.TRHRender = { body: paragraphs };
 })();

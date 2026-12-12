@@ -43,7 +43,14 @@
 
   /* ── the issues ─────────────────────────────────────────── */
 
-  api('/notes?kind=weekly')
+  var latestBody = null;   /* resolves to the newest issue's text, for the word cards */
+  var issuesP = api('/notes?kind=weekly');
+  latestBody = issuesP.then(function (d) {
+    var n = (d.notes || [])[0];
+    return n ? api('/notes/' + encodeURIComponent(n.slug)).then(function (x) { return x.note.body || ''; }) : '';
+  }).catch(function () { return ''; });
+
+  issuesP
     .then(function (data) {
       var issues = data.notes || [];
       if (!issues.length) {
@@ -122,25 +129,62 @@
 
   /* ── the glossary, as index cards ───────────────────────── */
 
+  /* ── the glossary, as index cards that change every week ──
+     This week's new words come first: the newest issue's Word of the Week
+     and anything added to the glossary in the last seven days. The rest of
+     the eight cards rotate through the older words by week number, so the
+     set is never the same two weeks running, and a word does not come back
+     until the whole glossary has had a turn. */
+
+  var CARDS = 8;
+  var WEEK = 7 * 24 * 3600 * 1000;
+  function norm(w) { return String(w || '').trim().toLowerCase().replace(/[-_\s]+/g, ' ').replace(/(ies)$/, 'y').replace(/(es|s)$/, ''); }
+
+  function pickWords(terms, body) {
+    var wotw = (String(body || '').match(/^##\s*Word of the Week:\s*(.+)$/mi) || [])[1] || '';
+    var now = Date.now();
+    var fresh = terms.filter(function (t) {
+      return (wotw && norm(t.term) === norm(wotw)) || (t.addedAt && now - new Date(t.addedAt).getTime() < WEEK);
+    }).slice(0, CARDS);
+    var freshIds = {};
+    fresh.forEach(function (t) { freshIds[t.id] = 1; });
+    var rest = terms.filter(function (t) { return !freshIds[t.id]; }).sort(function (a, b) { return a.id - b.id; });
+    var room = CARDS - fresh.length;
+    var pick = [];
+    if (rest.length && room > 0) {
+      var week = Math.floor((now - Date.UTC(2026, 0, 5)) / WEEK);   /* weeks counted from a Monday */
+      var start = (week * room) % rest.length;
+      for (var i = 0; i < Math.min(room, rest.length); i++) pick.push(rest[(start + i) % rest.length]);
+    }
+    return { fresh: fresh, rest: pick };
+  }
+
+  function card(t, i, isNew) {
+    var meaning = t.meaning.charAt(0).toUpperCase() + t.meaning.slice(1);
+    var c = el('button', { class: 'word' + (isNew ? ' word--new' : ''), type: 'button', 'aria-pressed': 'false', style: '--r:' + [-1.5, 1, -0.5, 1.8][i % 4] + 'deg' }, [
+      el('span', { class: 'word__inner' }, [
+        el('span', { class: 'word__front' }, [
+          isNew ? el('span', { class: 'word__tag', text: 'New this week' }) : null,
+          el('span', { class: 'word__term', text: t.term }),
+          el('span', { class: 'word__hint', text: 'Tap to flip' }),
+        ]),
+        el('span', { class: 'word__back', text: meaning }),
+      ]),
+    ]);
+    c.addEventListener('click', function () { c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+    return c;
+  }
+
   if (words) {
-    api('/glossary')
-      .then(function (data) {
-        var terms = (data.terms || []).slice().sort(function (a, b) { return b.id - a.id; }).slice(0, 8);
+    Promise.all([api('/glossary'), latestBody])
+      .then(function (r) {
+        var terms = r[0].terms || [];
         done(words);
         if (!terms.length) { words.appendChild(el('p', { class: 'desk__loading', text: 'The first word is coming in the next issue.' })); return; }
-        terms.forEach(function (t, i) {
-          var meaning = t.meaning.charAt(0).toUpperCase() + t.meaning.slice(1);
-          var card = el('button', { class: 'word', type: 'button', 'aria-pressed': 'false', style: '--r:' + [-1.5, 1, -0.5, 1.8][i % 4] + 'deg' }, [
-            el('span', { class: 'word__inner' }, [
-              el('span', { class: 'word__front' }, [el('span', { class: 'word__term', text: t.term }), el('span', { class: 'word__hint', text: 'Tap to flip' })]),
-              el('span', { class: 'word__back', text: meaning }),
-            ]),
-          ]);
-          card.addEventListener('click', function () {
-            card.setAttribute('aria-pressed', card.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-          });
-          words.appendChild(card);
-        });
+        var p = pickWords(terms, r[1]);
+        var i = 0;
+        p.fresh.forEach(function (t) { words.appendChild(card(t, i++, true)); });
+        p.rest.forEach(function (t) { words.appendChild(card(t, i++, false)); });
       })
       .catch(function () { fail(words, 'The cards would not load.'); });
   }
