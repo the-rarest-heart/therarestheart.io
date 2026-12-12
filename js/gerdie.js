@@ -48,14 +48,15 @@
     });
   }
 
-  function action(label, onClick) {
-    var b = el('button', { class: 'btn btn--ghost btn--block', type: 'button', text: label });
-    b.addEventListener('click', onClick);
+  /* A reply chip. Tapping it says it back in the chat as your words. */
+  function action(label, onClick, primary) {
+    var b = el('button', { class: 'gerdie-chip' + (primary ? ' gerdie-chip--go' : ''), type: 'button', text: label });
+    b.addEventListener('click', function () { userSay(label); onClick(); });
     return b;
   }
 
   function link(label, href, kind) {
-    return el('a', { class: 'btn ' + (kind || 'btn--ghost') + ' btn--block', href: href, text: label });
+    return el('a', { class: 'gerdie-chip' + (kind === 'btn--primary' ? ' gerdie-chip--go' : ''), href: href, text: label });
   }
 
   /** Same rule as motion.js: read once per browser session, then held. */
@@ -92,28 +93,85 @@
   Array.prototype.slice.call(panel.children).forEach(function (child) {
     if (child !== closeBtn) panel.removeChild(child);
   });
-  var body = el('div', { class: 'gerdie-body', 'aria-live': 'polite' });
+  /* The panel is a chat: a log of turns, and a box to type in that stays
+     at the bottom. Gerdie's turns arrive after a short typing pause. */
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var body = el('div', { class: 'gerdie-body gerdie-chat' });
+  var log = el('div', { class: 'gerdie-log', 'aria-live': 'polite' });
+  var bar = el('div', { class: 'gerdie-bar' });
+  body.appendChild(el('p', { class: 'gerdie-chat__head', text: 'Gerdie' }));
+  body.appendChild(log);
+  body.appendChild(bar);
   panel.appendChild(body);
 
   function openPanel() { if (panel.hidden) dock.click(); }
 
-  /** Swap what is in the panel and move focus to its heading. */
+  var typing = null, pending = null;
+
+  function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+  /* keep the last few turns; older ones fall off the top */
+  function trim() {
+    while (log.children.length > 14) log.removeChild(log.firstChild);
+  }
+
+  function userSay(text) {
+    log.appendChild(el('p', { class: 'gerdie-msg gerdie-msg--you', text: text }));
+    trim();
+    scrollDown();
+  }
+
+  function showTyping() {
+    if (typing) return;
+    typing = el('p', { class: 'gerdie-msg gerdie-typing', 'aria-label': 'Gerdie is typing' }, [el('span'), el('span'), el('span')]);
+    log.appendChild(typing);
+    scrollDown();
+  }
+
+  /** Gerdie's turn: one bubble with what he says, then the chips you can tap. */
   function view(title, parts, keepFocus) {
     currentView = 'other';
-    body.innerHTML = '';
-    var h = el('h4', { text: title, tabindex: '-1' });
-    body.appendChild(h);
-    (parts || []).forEach(function (p) { if (p) body.appendChild(p); });
-    if (!keepFocus && !panel.hidden) h.focus();
+    clearTimeout(pending);
+    if (title === 'Looking\u2026') { showTyping(); return; }
+    showTyping();
+    pending = setTimeout(function () {
+      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+      typing = null;
+      var bubble = el('div', { class: 'gerdie-msg gerdie-msg--gerdie' }, [el('p', { class: 'gerdie-msg__lead', text: title })]);
+      var chips = el('div', { class: 'gerdie-chips' });
+      (parts || []).forEach(function (p) {
+        if (!p) return;
+        if (p.classList && p.classList.contains('gerdie-chip')) chips.appendChild(p);
+        else bubble.appendChild(p);
+      });
+      log.appendChild(bubble);
+      if (chips.children.length) log.appendChild(chips);
+      trim();
+      scrollDown();
+    }, still || keepFocus === 'now' ? 0 : 520);
   }
 
   function back() {
-    var b = el('button', { class: 'gerdie-back', type: 'button', text: '← Back' });
-    b.addEventListener('click', function () { home(); });
+    var b = el('button', { class: 'gerdie-chip gerdie-chip--quiet', type: 'button', text: 'Start over' });
+    b.addEventListener('click', function () { log.innerHTML = ''; home('now'); });
     return b;
   }
 
   function say(text) { return el('p', { class: 'gerdie-say', text: text }); }
+
+  /* ── when he can't answer: a sticky for the Commons, and an email to Kelvin ── */
+
+  function handOff(q) {
+    var stick = function () {
+      if (window.TRHCompose) window.TRHCompose.open({ ask: q, room: 'ask', source: 'gerdie' });
+      else window.location.href = 'commons.html?ask=' + encodeURIComponent(q) + '#start';
+    };
+    return [
+      el('p', { class: 'gerdie-sticky', text: q }),
+      say('I\u2019ll write it on a sticky for the Commons and email Kelvin, so a person answers it.'),
+      action('Stick it on and tell Kelvin', stick, true),
+    ];
+  }
 
   /* ── one thing to read ────────────────────────────────── */
 
@@ -146,6 +204,8 @@
   /* ── ask: search the notes and the Commons ────────────── */
 
   function askForm() {
+    if (askForm.made) return null;
+    askForm.made = true;
     var input = el('input', {
       type: 'search', name: 'q', id: 'gerdie-q', maxlength: '120', autocomplete: 'off',
       placeholder: 'In your own words',
@@ -153,23 +213,22 @@
     var form = el('form', { class: 'gerdie-ask' }, [
       el('label', { class: 'sr-only', for: 'gerdie-q', text: 'Tell Gerdie what you are stuck on' }),
       el('div', { class: 'field' }, [input]),
-      el('button', { class: 'btn btn--primary btn--small', type: 'submit', text: 'Find it' }),
+      el('button', { class: 'btn btn--primary btn--small', type: 'submit', text: 'Ask' }),
     ]);
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var q = input.value.trim();
       if (q.length < 2) { input.focus(); return; }
+      input.value = '';
+      userSay(q);
       ask(q);
     });
-    return form;
+    bar.appendChild(form);
+    return null;
   }
 
   function nothingFound(q) {
-    view('I couldn’t find that.', [
-      say('Nothing in the notes or the Commons matches yet. Ask it out loud and a person will answer.'),
-      link('Ask the Commons', 'commons.html?ask=' + encodeURIComponent(q) + '#start', 'btn--primary'),
-      back(),
-    ]);
+    view('I couldn\u2019t find that one yet.', handOff(q).concat([back()]));
   }
 
   function search(q) {
@@ -181,16 +240,14 @@
         view('Start with this one.', [
           pickCard(found[0]),
           others(found.slice(1, 3)),
-          link('Still stuck? Ask the Commons', 'commons.html?ask=' + encodeURIComponent(q) + '#start'),
+          action('Not it. Pass it to Kelvin', function () {
+            view('No problem.', handOff(q).concat([back()]));
+          }),
           back(),
         ]);
       })
       .catch(function () {
-        view('That didn’t work.', [
-          say('I couldn’t reach the notes just now. The Commons is still open.'),
-          link('Ask the Commons', 'commons.html?ask=' + encodeURIComponent(q) + '#start', 'btn--primary'),
-          back(),
-        ]);
+        view('I couldn\u2019t reach the notes just now.', handOff(q).concat([back()]));
       });
   }
 
@@ -295,7 +352,7 @@
     });
 
     inThisNote.sort(function (a, b) { return a.term.localeCompare(b.term); });
-    if (currentView === 'home') home(true);
+    if (currentView === 'home') { log.innerHTML = ''; home('now'); }
   }
 
   function readNext() {
@@ -374,8 +431,9 @@
   }
 
   function home(keepFocus) {
+    askForm();
     var copy = HOME[page] || HOME.index;
-    var parts = [welcomeBack(), say(copy.lead), askForm()];
+    var parts = [welcomeBack(), say(copy.lead)];
 
     if (page === 'note') {
       if (inThisNote.length) parts.push(action('Translate a word in this note', termList));
@@ -397,15 +455,14 @@
     currentView = 'home';
   }
 
-  home(true);
+  home('now');
 
   // A button elsewhere on the page that names him ("Ask me now").
   Array.prototype.forEach.call(document.querySelectorAll('[data-gerdie-open]'), function (b) {
     b.addEventListener('click', function () {
       openPanel();
-      home(true);
       var input = body.querySelector('input');
-      if (input) input.focus();
+      if (input) setTimeout(function () { input.focus(); }, 60);
     });
   });
 
@@ -419,7 +476,7 @@
         if (!fresh.length) return;
         dock.classList.add('gerdie-dock--new');
         dock.setAttribute('aria-label', 'Ask Gerdie. ' + (fresh.length === 1 ? '1 new note' : fresh.length + ' new notes') + ' since you were last here');
-        if (currentView === 'home') home(true);
+        if (currentView === 'home') { log.innerHTML = ''; home('now'); }
       })
       .catch(function () { /* no dot is the right answer when the notes will not load */ });
   }
@@ -475,5 +532,21 @@
         ]),
       ]), pad);
     });
+  }
+
+  /* ── the circle itself: eyes that follow you, a wave at the end ── */
+
+  if (window.TRHEyes) {
+    window.TRHEyes.follow(dock, { src: 'images/gerdie.svg', viewBox: '492 486 775 649', reach: 2.4, eyeY: 0.42, label: '' });
+  }
+  var foot = document.querySelector('.footer');
+  if (foot && !still && 'IntersectionObserver' in window) {
+    var waved = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      waved.disconnect();
+      dock.classList.add('is-waving');
+      setTimeout(function () { dock.classList.remove('is-waving'); }, 1800);
+    }, { threshold: 0.2 });
+    waved.observe(foot);
   }
 })();

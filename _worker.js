@@ -276,7 +276,44 @@ async function createThread(db, request, env) {
   const id = res.meta.last_row_id;
   await claimAttachments(db, payload, 'thread', id, authorised(request, env));
 
+  // A question Gerdie could not answer: tell Kelvin. A failed email never
+  // fails the post; the thread is already on the wall.
+  if (payload.source === 'gerdie') {
+    try {
+      await tellKelvin(env, new URL(request.url).origin, { id, room, title, body, author, email });
+    } catch (e) {
+      console.error('gerdie alert failed', e && e.message);
+    }
+  }
+
   return json({ ok: true, id }, 201);
+}
+
+/** One plain email to the site inbox when Gerdie hands a question on. */
+async function tellKelvin(env, origin, t) {
+  if (!env.RESEND_API_KEY) return;
+  const to = env.ALERT_TO || mailReplyTo(env);
+  const link = `${origin}/thread.html?id=${t.id}`;
+  const lines = [
+    'Gerdie could not answer this one, so it went on the wall.',
+    '',
+    'Question: ' + t.title,
+    '',
+    t.body,
+    '',
+    'From: ' + t.author + (t.email ? ' (' + t.email + ')' : ', no email given'),
+    'Board: ' + t.room,
+    'Answer it here: ' + link,
+  ];
+  const problem = await mailPost(env, '/emails', {
+    from: mailFrom(env),
+    reply_to: t.email || mailReplyTo(env),
+    to: [to],
+    subject: 'Gerdie needs you: ' + t.title.slice(0, 90),
+    text: lines.join('\n'),
+    html: '<p>' + lines.map(esc).join('<br>').replace(esc(link), `<a href="${esc(link)}">${esc(link)}</a>`) + '</p>',
+  });
+  if (problem) console.error('gerdie alert', problem);
 }
 
 async function createReply(db, request, env, threadId) {

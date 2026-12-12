@@ -287,11 +287,32 @@
   var COLORS = ['var(--sticky-1)', 'var(--sticky-2)', 'var(--sticky-3)', 'var(--sticky-4)', 'var(--sticky-5)', 'var(--sticky-6)'];
   var TILTS = [-3, 2.5, -1.5, 3.5, -2.5, 1.5];
 
-  function stickyWall(box, threads) {
+  /* opts: { room, starter, blankTitle, blankFoot } */
+  function stickyWall(box, threads, opts) {
+    opts = opts || {};
     ready(box);
+    box.classList.remove('is-dropped', 'is-settled');
     var notes = [];
+    var at = 0;
 
-    threads.forEach(function (t, i) {
+    if (opts.starter) {
+      box.appendChild(el('button', {
+        class: 'sticky sticky--starter',
+        type: 'button',
+        'data-compose': '',
+        'data-compose-room': opts.room || '',
+        'data-compose-hint': opts.starter,
+        style: '--c:#FFFFFF;--r:1.5deg;--d:0ms',
+      }, [el('span', { class: 'sticky__face' }, [
+        el('span', { class: 'sticky__tag sticky__tag--starter', text: 'Starter question' }),
+        el('span', { class: 'sticky__title', text: opts.starter }),
+        el('span', { class: 'sticky__foot', text: 'Tap to answer it with a thread' }),
+      ])]));
+      at = 1;
+    }
+
+    threads.forEach(function (t, j) {
+      var i = j + at;
       var answers = Math.min(t.replyCount || 0, 4);
       var under = [];
       for (var k = answers; k >= 1; k--) {
@@ -303,7 +324,7 @@
       }
       var replies = t.replyCount === 1 ? '1 answer stuck on' : t.replyCount + ' answers stuck on';
       var note = el('a', {
-        class: 'sticky',
+        class: 'sticky' + (t.newHere ? ' sticky--pinned' : ''),
         href: 'thread.html?id=' + t.id,
         style: '--c:' + COLORS[i % COLORS.length] + ';--r:' + TILTS[i % TILTS.length] + 'deg;--d:' + (i * 140) + 'ms',
       }, under.concat([
@@ -317,13 +338,14 @@
       box.appendChild(note);
     });
 
+    var n = threads.length + at;
     var blank = el('a', {
       class: 'sticky sticky--blank',
-      href: 'commons.html#start',
-      style: '--r:-1deg;--d:' + (threads.length * 140 + 200) + 'ms',
+      href: 'commons.html' + (opts.room ? '?room=' + opts.room : '') + '#start',
+      style: '--r:-1deg;--d:' + (n * 140 + 200) + 'ms',
     }, [el('span', { class: 'sticky__face' }, [
-      el('span', { class: 'sticky__title', text: 'Your question goes here.' }),
-      el('span', { class: 'sticky__foot', text: 'Tap to stick one on' }),
+      el('span', { class: 'sticky__title', text: opts.blankTitle || 'Your question goes here.' }),
+      el('span', { class: 'sticky__foot', text: opts.blankFoot || 'Tap to stick one on' }),
     ])]);
     notes.push(blank);
     box.appendChild(blank);
@@ -332,9 +354,11 @@
     onSight(box, function () {
       box.classList.add('is-dropped');
       /* once everything has landed, hand transform back to hover */
-      setTimeout(function () { box.classList.add('is-settled'); }, threads.length * 140 + 1900);
-    }, 0.25);
+      setTimeout(function () { box.classList.add('is-settled'); }, n * 140 + 1900);
+    }, 0.15);
   }
+
+  window.TRHDesk = { stickyWall: stickyWall };
 
   /* ── Gerdie's Weekly: a letter folded in three ───────────── */
 
@@ -413,66 +437,10 @@
       .catch(function () { failed(mail, 'weekly.html', 'Read past issues'); });
   }
 
-  /* ── Gerdie's eyes follow you ─────────────────────────────
-     The SVG is fetched and put inline so the pupils can move. Pointer on a
-     computer; on a phone he looks where you tap and drifts with the scroll.
-     If anything fails, the plain <img> stays and he simply looks ahead. */
+  /* ── Gerdie's eyes follow you (js/eyes.js) ─────────────── */
 
   var eyesBox = document.querySelector('[data-gerdie-eyes]');
-  if (eyesBox && !still && window.fetch && window.DOMParser) {
-    var img = eyesBox.querySelector('img');
-    fetch(img.getAttribute('src'))
-      .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
-      .then(function (txt) {
-        var svg = new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement;
-        if (!svg || svg.nodeName.toLowerCase() !== 'svg') return;
-        svg = document.importNode(svg, true);
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', img.getAttribute('alt'));
-        svg.setAttribute('class', 'hero__svg');
-        svg.removeAttribute('width');
-        svg.removeAttribute('height');
-        img.replaceWith(svg);
-
-        var movers = Array.prototype.slice.call(svg.querySelectorAll('.pupil, .glint'));
-        var base = movers.map(function (m) { return m.getAttribute('transform') || ''; });
-        var reach = 7;      /* how far a pupil can travel, in screen pixels at full size */
-        var target = null, frame = 0;
-
-        function look() {
-          frame = 0;
-          if (!target) return;
-          var box = svg.getBoundingClientRect();
-          var cx = box.left + box.width * 0.5;
-          var cy = box.top + box.height * 0.22;   /* the eyes sit high on the heart */
-          var dx = target.x - cx, dy = target.y - cy;
-          var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-          var pull = Math.min(1, dist / 260);
-          var scale = box.width / 300;
-          var sx = dx / dist * reach * pull * scale;
-          var sy = dy / dist * reach * pull * scale;
-
-          movers.forEach(function (m, i) {
-            var ctm = m.parentNode.getScreenCTM && m.parentNode.getScreenCTM();
-            if (!ctm) return;
-            var det = ctm.a * ctm.d - ctm.b * ctm.c || 1;
-            var lx = (ctm.d * sx - ctm.c * sy) / det;
-            var ly = (-ctm.b * sx + ctm.a * sy) / det;
-            m.setAttribute('transform', 'translate(' + lx.toFixed(2) + ' ' + ly.toFixed(2) + ') ' + base[i]);
-          });
-        }
-        function aim(x, y) {
-          target = { x: x, y: y };
-          if (!frame) frame = requestAnimationFrame(look);
-        }
-        window.addEventListener('pointermove', function (e) { aim(e.clientX, e.clientY); }, { passive: true });
-        window.addEventListener('pointerdown', function (e) { aim(e.clientX, e.clientY); }, { passive: true });
-        /* on a phone, scrolling down makes him glance down the page */
-        window.addEventListener('scroll', function () {
-          if (window.matchMedia('(hover: hover)').matches) return;
-          aim(window.innerWidth / 2, window.innerHeight * 0.9);
-        }, { passive: true });
-      })
-      .catch(function () { /* the plain image stays */ });
+  if (eyesBox && window.TRHEyes) {
+    window.TRHEyes.follow(eyesBox, { className: 'hero__svg', reach: 7, eyeY: 0.22, scrollLook: true });
   }
 })();

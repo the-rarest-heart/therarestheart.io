@@ -23,13 +23,14 @@
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/trh.css">
+<link rel="stylesheet" href="css/desk.css">
 </head>
-<body>
+<body class="has-glass">
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav">
+<header class="nav nav--glass">
   <div class="nav__inner">
     <a class="nav__brand" href="index.html">
       <img src="images/rh-logo.png" alt="The Rarest Heart">
@@ -51,87 +52,57 @@
 
 <main id="main">
 
-  <!-- ░░ HERO ░░ -->
-  <section class="section section--ink">
-    <div class="wrap row">
-      <div class="row__main stack stack--lg">
-        <p class="eyebrow">The Commons</p>
-        <h1 class="h-hero">Nothing to install. Nobody to impress.</h1>
-        <p class="lede">We all have something in common. We're learning, navigating, and figuring it out. Now we don't have to do it by ourselves.</p>
-        <p><strong>Nobody has it all figured out. Nobody has to do it alone.</strong></p>
-        <p class="muted">For everyone figuring out tech. IT pros welcome.</p>
-        <p class="lede">Most communities ask you to join a chat app, learn its etiquette, and then feel behind for missing three days. This one lives on the pages you were already reading.</p>
-        <div class="pills">
-          <a class="btn btn--primary" href="#join">Join the Commons</a>
-          <a class="btn btn--outline-light" href="#rooms">See the rooms</a>
+  <!-- ░░ OPENING ░░ -->
+  <section class="page-open">
+    <div class="wrap page-open__row">
+      <div class="page-open__words">
+        <h1 class="page-open__title">The Commons</h1>
+        <p class="page-open__big">Nobody has it all figured out. Nobody has to do it alone.</p>
+        <p class="desk__lede">Six boards, one for each kind of question. Every sticky is a question someone asked, and every note piled on it is an answer. No chat app, no second password, and one email on Monday catches you up.</p>
+        <div class="hero__actions">
+          <button class="btn btn--primary" type="button" data-compose>Stick a question on</button>
+          <a class="btn btn--ghost" href="#join">Get the Monday email</a>
         </div>
       </div>
-      <div class="row__side">
-        <div class="panel panel--crimson stack stack--sm">
-          <p class="eyebrow">Why not Discord</p>
-          <p>Discord's real cost isn't the install. It's that a fast-moving channel makes falling behind feel like failing.</p>
-          <p>So there's no live chat here. One email on Monday, and threads that wait for you.</p>
+      <ul class="page-open__rules">
+        <li><strong>It lives where you read.</strong> Any field note can have a thread under it.</li>
+        <li><strong>One email on Monday.</strong> Miss a week and you've missed nothing.</li>
+        <li><strong>Beginner questions go first.</strong> Tick "I'm new to this" and your sticky gets a pin at the top of its board until someone answers.</li>
+        <li><strong>No live chat.</strong> A fast channel makes falling behind feel like failing. Threads here wait for you.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ░░ THE BOARDS ░░ -->
+  <section class="boards-wall" id="rooms" aria-labelledby="rooms-title">
+    <div class="wrap">
+      <h2 id="rooms-title" class="sr-only">The six boards</h2>
+      <div class="boards" data-commons-boards aria-busy="true">
+        <p class="desk__loading">Putting the boards up&hellip;</p>
+      </div>
+
+      <div class="board-view" data-board-view hidden>
+        <div class="board-view__head">
+          <button class="desk__btn" type="button" data-board-back>All six boards</button>
+          <h2 class="board-view__label" data-board-label tabindex="-1"></h2>
+          <p class="board-view__blurb" data-board-blurb></p>
+          <p class="board-view__count" data-board-count aria-live="polite"></p>
         </div>
+        <div class="sticky-wall sticky-wall--board" data-board-wall></div>
       </div>
     </div>
   </section>
 
-  <!-- ░░ HOW IT WORKS ░░ -->
-  <section class="section">
-    <div class="wrap stack stack--lg">
-      <div class="stack stack--sm">
-        <p class="eyebrow">How this works</p>
-        <h2 class="h-sect">Three rules, and that's the whole system.</h2>
+  <!-- ░░ THE FULL FORM: files, and anyone without JavaScript ░░ -->
+  <section class="full-form" id="full">
+    <div class="wrap full-form__row">
+      <div class="desk__words">
+        <h2 class="desk__title" id="start">The long way to post.</h2>
+        <p class="desk__lede">Every "stick a question on" button opens a quick note. This form does the same thing with room for photos and files.</p>
+        <p class="muted">No account. Your email stays private. It's only so I can reach you if a thread needs an answer offline.</p>
       </div>
-      <div class="grid grid--3">
-        <div class="panel panel--paper stack stack--sm">
-          <h3 class="h-card">It lives where you read</h3>
-          <p class="muted">Any field note can have a thread under it. No second app, no second password, no switching context to ask a question.</p>
-        </div>
-        <div class="panel panel--paper stack stack--sm">
-          <h3 class="h-card">One email on Monday</h3>
-          <p class="muted">What went up, and the one thread worth your time. Miss a week and you've missed nothing.</p>
-        </div>
-        <div class="panel panel--paper stack stack--sm">
-          <h3 class="h-card">Beginner questions go first</h3>
-          <p class="muted">A thread tagged "new here" sits at the top of its room until somebody answers it. That's a rule, not a vibe.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ░░ ROOMS ░░ -->
-  <section class="section section--paper" id="rooms">
-    <div class="wrap stack stack--lg">
-
-      <div class="stack">
-        <p class="eyebrow">Six rooms</p>
-        <h2 class="h-sect">Six rooms, and that's the ceiling.</h2>
-        <p class="lede">More rooms than people is how a community dies quietly. These six cover it.</p>
-        <div class="pills" role="group" aria-label="Filter rooms" style="margin-top: 8px">
-          <button class="pill" type="button" data-commons-room="all" aria-pressed="true">Everything</button>
-          <button class="pill" type="button" data-commons-room="ask" aria-pressed="false">Ask anything</button>
-          <button class="pill" type="button" data-commons-room="time" aria-pressed="false">Time back</button>
-          <button class="pill" type="button" data-commons-room="setup" aria-pressed="false">Show your setup</button>
-          <button class="pill" type="button" data-commons-room="comply" aria-pressed="false">Compliance corner</button>
-          <button class="pill" type="button" data-commons-room="wins" aria-pressed="false">Wins &amp; warnings</button>
-          <button class="pill" type="button" data-commons-room="build" aria-pressed="false">Build along</button>
-        </div>
-        <p class="muted" data-commons-count aria-live="polite">Loading&hellip;</p>
-      </div>
-
-      <div class="grid grid--2" data-commons-list></div>
-
-      <!-- ░░ START A THREAD ░░ -->
-      <div class="panel" id="start">
-        <div class="stack">
-          <div class="stack stack--sm">
-            <p class="eyebrow">Start a thread</p>
-            <h3 class="h-sect">Ask the thing you're actually stuck on.</h3>
-            <p class="muted">No account. Your email stays private. It's only so I can reach you if a thread needs a real answer offline.</p>
-          </div>
-
-          <form class="stack" data-new-thread>
+      <div class="full-form__pad">
+        <form class="stack" data-new-thread>
             <div class="form-row">
               <div class="field">
                 <label for="t-author">What should people call you</label>
@@ -177,95 +148,37 @@
             <button class="btn btn--primary" type="submit">Post it</button>
             <p class="muted" data-form-note hidden></p>
           </form>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ░░ MONDAY ░░ -->
-  <section class="section section--crimson">
-    <div class="wrap row" style="align-items: center">
-      <div class="row__side" style="flex: 0 0 auto">
-        <img src="images/gerdie.svg" alt="" width="132" aria-hidden="true">
-      </div>
-      <div class="row__main stack">
-        <p class="eyebrow">Every Monday</p>
-        <h2 class="h-sect">Gerdie asks one question.</h2>
-        <p class="lede">One question in Ask anything, every Monday, small enough that a beginner can answer it. He pins the "new here" threads, and he writes the Monday email.</p>
-        <p class="muted">A quiet room is a dead room. This is the thing that keeps it from going quiet.</p>
       </div>
     </div>
   </section>
 
   <!-- ░░ FRONT PORCHES ░░ -->
-  <section class="section">
-    <div class="wrap stack stack--lg">
-      <div class="stack stack--sm">
-        <p class="eyebrow">Social</p>
-        <h2 class="h-sect">The front porches.</h2>
-        <p class="lede">Social isn't the house. It's the porch, where strangers walk past and can start talking without being a member of anything. Every one links back to a single thread here. One post, five places, one conversation.</p>
+  <section class="porches">
+    <div class="wrap porches__row">
+      <div class="desk__words">
+        <h2 class="desk__title">The front porches.</h2>
+        <p class="desk__lede">Social isn't the house. It's the porch, where strangers walk past and can start talking without being a member of anything. Every post links back to one thread here.</p>
+        <p class="muted">Platforms change their rules, their reach and their owners. If the conversation lives here, nothing you've built disappears when one of them turns the lights off.</p>
       </div>
-
-      <div class="grid grid--4">
-        <article class="card">
-          <div class="card__cap">Instagram &amp; Threads</div>
-          <div class="card__body">
-            <h3 class="h-card">The daily face</h3>
-            <p class="muted">Gerdie answering one question at a time. Threads is where a short question can turn into a real conversation.</p>
-            <div class="card__foot">
-              <a href="https://www.instagram.com/rarestheart.ai/">@rarestheart.ai &rarr;</a>
-              <a href="https://www.threads.net/@rarestheart.ai">Threads &rarr;</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card__cap card__cap--build">Facebook</div>
-          <div class="card__body">
-            <h3 class="h-card">Where the groups are</h3>
-            <p class="muted">Practice managers and local owners who'd never open a tech forum, but are in three Facebook groups already.</p>
-            <div class="card__foot"><a href="https://www.facebook.com/people/Rarest-Heart-AI/61593730773852/">Rarest Heart AI &rarr;</a></div>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card__cap card__cap--find">X</div>
-          <div class="card__body">
-            <h3 class="h-card">The build, in real time</h3>
-            <p class="muted">The fastest place to ask something small, and where a build log gets posted the day it happens.</p>
-            <div class="card__foot"><a href="https://x.com/rarestheartai">@rarestheartai &rarr;</a></div>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card__cap">YouTube</div>
-          <div class="card__body">
-            <h3 class="h-card">The long version</h3>
-            <p class="muted">Screen on, mistakes in. Whatever the build log describes, recorded start to finish.</p>
-            <div class="card__foot"><a href="https://www.youtube.com/@RarestHeartAI">@RarestHeartAI &rarr;</a></div>
-          </div>
-        </article>
-      </div>
-
-      <div class="panel panel--paper">
-        <p><strong>Why it runs this way:</strong> platforms change their rules, their reach and their owners. If the conversation lives here and the porches only point at it, nothing you've built disappears when one of them turns the lights off.</p>
-      </div>
+      <dl class="porches__list">
+        <div><dt><a href="https://www.instagram.com/rarestheart.ai/">Instagram</a> and <a href="https://www.threads.net/@rarestheart.ai">Threads</a></dt><dd>Gerdie answering one question at a time.</dd></div>
+        <div><dt><a href="https://www.facebook.com/people/Rarest-Heart-AI/61593730773852/">Facebook</a></dt><dd>For practice managers and local owners who are in three groups already.</dd></div>
+        <div><dt><a href="https://x.com/rarestheartai">X</a></dt><dd>The build, posted the day it happens.</dd></div>
+        <div><dt><a href="https://www.youtube.com/@RarestHeartAI">YouTube</a></dt><dd>The long version. Screen on, mistakes in.</dd></div>
+      </dl>
     </div>
   </section>
 
   <!-- ░░ JOIN ░░ -->
-  <section class="section section--ink" id="join">
-    <div class="wrap row">
-      <div class="row__main stack">
-        <p class="eyebrow">Join</p>
-        <h2 class="h-sect">Name and email. That's the whole barrier.</h2>
-        <p class="lede">No tiers, no badge grind, no reputation to earn before you're allowed to ask something basic.</p>
-        <p class="muted">You'll get the Monday email and nothing else. Leave any time.</p>
+  <section class="gerd" id="join">
+    <div class="wrap gerd__row">
+      <div class="gerd__words">
+        <h2 class="gerd__title" style="margin:0">Name and email. That's the whole barrier.</h2>
+        <p class="desk__lede">No tiers, no badges, no reputation to earn before you can ask something basic. You get the Monday email and nothing else. Leave any time.</p>
+        <p class="desk__lede">You can read and post without this.</p>
       </div>
-      <div class="row__side">
-        <div class="panel stack">
-          <form class="stack" data-subscribe-form="commons">
+      <div class="join-pad">
+        <form class="stack" data-subscribe-form="commons">
             <div class="field">
               <label for="join-name">What should people call you</label>
               <input id="join-name" type="text" name="name" placeholder="First name is fine" required>
@@ -281,8 +194,6 @@
             <button class="btn btn--primary btn--block" type="submit">Join the Commons</button>
             <p class="muted" data-form-note hidden></p>
           </form>
-          <p class="muted">You can read and post without this. It only gets you the Monday email.</p>
-        </div>
       </div>
     </div>
   </section>
@@ -352,9 +263,12 @@
 </div>
 
 <script src="js/site.js"></script>
+<script src="js/eyes.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/media.js"></script>
+<script src="js/desk.js"></script>
 <script src="js/commons.js"></script>
+<script src="js/compose.js"></script>
 <script src="js/gerdie.js"></script>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
