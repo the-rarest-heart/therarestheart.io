@@ -1238,3 +1238,5 @@
   .gerdie-msg, .gerdie-sticky, .gerdie-dock.is-waving { animation: none; }
   .gerdie-typing span { animation: none; }
 }
+.word__tag { align-self: flex-start; margin-top: 2px; padding: 2px 8px; background: var(--crimson); color: #FFFFFF; font: 700 10.5px var(--body); letter-spacing: 0.08em; text-transform: uppercase; border-radius: 4px; }
+.word--new .word__term { margin-top: 10px; }
