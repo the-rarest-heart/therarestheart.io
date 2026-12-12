@@ -71,12 +71,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/trh.css">
+<link rel="stylesheet" href="css/desk.css">
 </head>
-<body>
+<body class="desk-home">
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- ░░ NAV ░░ -->
-<header class="nav">
+<!-- ░░ GLASS NAV ░░ -->
+<header class="nav nav--glass">
   <div class="nav__inner">
     <a class="nav__brand" href="index.html">
       <img src="images/rh-logo.png" alt="The Rarest Heart">
@@ -98,258 +99,161 @@
 
 <main id="main">
 
-  <!-- ░░ HERO ░░ -->
-  <section class="section">
-    <div class="wrap row">
-      <div class="row__main stack stack--lg">
-        <p class="eyebrow">Late is a feeling, not a fact.</p>
-        <h1 class="h-hero" data-words>Learn tech and AI without feeling behind.</h1>
-        <p class="lede">For your business, your learning, your life, and the dream you keep putting off. I don't have it all figured out. I share what I'm learning so you can get time back and start.</p>
-        <div class="pills">
-          <a class="btn btn--primary" href="commons.html">Join the Commons</a>
-          <a class="btn btn--ghost" href="notes.html">Read the field notes</a>
-        </div>
-        <p class="muted">Free. No course to buy at the end of it.</p>
-      </div>
+  <!-- ░░ HERO: giant type, Gerdie dead centre, facts in the corners ░░ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="hero__type" aria-hidden="true"><span>Late is a</span><span>feeling</span></p>
 
-      <div class="row__side">
-        <div class="panel panel--crimson">
-          <div class="gerdie-full gerdie-full--stack">
-            <img src="images/gerdie.svg" alt="Gerdie, a cartoon heart character in a white tee">
-            <div class="gerdie-bubble">
-              <strong>Hi, I'm Gerdie.</strong> Tell me what you're stuck on and I'll point you at one thing to read, not twelve.
-              <button class="gerdie-bubble__ask" type="button" data-gerdie-open>Ask me now</button>
-            </div>
-          </div>
-        </div>
+    <div class="hero__gerdie" data-gerdie-eyes>
+      <img src="images/gerdie.svg" alt="Gerdie, a cartoon heart in a white tee, looking at you" width="300" height="558">
+      <span class="hero__ground" aria-hidden="true"></span>
+    </div>
+
+    <ul class="hero__corners" aria-label="About the person writing this">
+      <li class="hero__corner hero__corner--tl"><strong>12 years</strong> pro basketball overseas</li>
+      <li class="hero__corner hero__corner--tr"><strong>Security+</strong> certified, self taught</li>
+      <li class="hero__corner hero__corner--bl"><strong>Adel, GA</strong> to Lexington, SC</li>
+      <li class="hero__corner hero__corner--br"><strong>Free</strong> with no course to sell you</li>
+    </ul>
+
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title">Learn tech and AI without feeling behind.</h1>
+      <p class="hero__lede">Late is a feeling, not a fact. I share what I'm learning, for your business, your learning and the dream you keep putting off.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="commons.html">Join the Commons</a>
+        <button class="btn btn--ghost" type="button" data-gerdie-open>Ask Gerdie</button>
       </div>
     </div>
   </section>
 
-  <!-- ░░ PROOF STRIP ░░ -->
-  <section class="section section--tight section--ink">
-    <div class="wrap grid grid--3" data-reveal>
-      <div class="stack stack--sm">
-        <p class="eyebrow">Written in public</p>
-        <p>Every build log goes up while it's still unfinished, including the parts that didn't work.</p>
+  <!-- ░░ WRITING: a stack of paper, the top page turns over ░░ -->
+  <section class="desk desk--write" id="writing" aria-labelledby="write-title">
+    <div class="wrap desk__row">
+      <div class="desk__words">
+        <p class="desk__door">I'm new to this</p>
+        <h2 id="write-title" class="desk__title">You keep hearing "AI" and nodding.</h2>
+        <p class="desk__lede">Start with the writing. Short pieces that define one thing properly and stop. Turn the page to see the next one.</p>
+        <a class="desk__link" href="notes.html?kind=write">All the writing</a>
       </div>
-      <div class="stack stack--sm">
-        <p class="eyebrow">Plain language first</p>
-        <p>If a term needs a glossary, it gets translated the first time it appears.</p>
-      </div>
-      <div class="stack stack--sm">
-        <p class="eyebrow">Nothing invented</p>
-        <p>No fabricated metrics, no borrowed logos, no claims I can't point at a source for.</p>
+      <div class="paper-stack" data-desk="write" data-desk-label="Writing" aria-busy="true">
+        <p class="desk__loading">Getting the pages out&hellip;</p>
       </div>
     </div>
   </section>
 
-  <!-- ░░ THREE DOORS ░░ -->
-  <section class="section" id="build">
-    <div class="wrap stack stack--lg">
-      <div class="stack stack--sm">
-        <p class="eyebrow">Where to start</p>
-        <h2 class="h-sect">Start where you actually are.</h2>
-        <p class="lede">Three honest entry points. Pick the one that sounds like your week.</p>
+  <!-- ░░ RESEARCH: a spiral notepad, pages flip up over the rings ░░ -->
+  <section class="desk desk--find" id="research" aria-labelledby="find-title">
+    <div class="wrap desk__row desk__row--flip">
+      <div class="desk__words">
+        <p class="desk__door">I just want what works</p>
+        <h2 id="find-title" class="desk__title">You want the thing worth stealing.</h2>
+        <p class="desk__lede">Research notes: something I found, why it matters, and how to use it this week. Flip the pad.</p>
+        <a class="desk__link" href="notes.html?kind=find">All the research</a>
       </div>
-
-      <div class="grid grid--3" data-reveal>
-        <article class="card">
-          <div class="card__cap card__cap--build">I want my time back</div>
-          <div class="card__body">
-            <h3 class="h-card">You've got a dream and no time.</h3>
-            <p class="muted">Short pieces on AI tools that save hours for work, learning, and side businesses.</p>
-            <div class="card__foot"><a href="notes.html?kind=build">Builds &rarr;</a></div>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card__cap">I'm new to this</div>
-          <div class="card__body">
-            <h3 class="h-card">You keep hearing "AI" and nodding.</h3>
-            <p class="muted">Start with the writing. Short pieces that define one thing properly and stop.</p>
-            <div class="card__foot"><a href="notes.html?kind=write">Writing &rarr;</a></div>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card__cap card__cap--find">I just want what works</div>
-          <div class="card__body">
-            <h3 class="h-card">You want the thing worth stealing.</h3>
-            <p class="muted">Research notes: something I found, why it matters, and how to use it this week.</p>
-            <div class="card__foot"><a href="notes.html?kind=find">Research &rarr;</a></div>
-          </div>
-        </article>
+      <div class="notepad" data-desk="find" data-desk-label="Research" aria-busy="true">
+        <p class="desk__loading">Finding the notepad&hellip;</p>
       </div>
     </div>
   </section>
 
-  <!-- ░░ COMMONS ░░ -->
-  <section class="section section--paper">
+  <!-- ░░ BUILDS: a blueprint that unrolls ░░ -->
+  <section class="desk desk--build" id="build" aria-labelledby="build-title">
+    <div class="wrap desk__row">
+      <div class="desk__words">
+        <p class="desk__door">I want my time back</p>
+        <h2 id="build-title" class="desk__title">You've got a dream and no time.</h2>
+        <p class="desk__lede">Build logs on AI tools that save hours for work, learning and side businesses. Each one is a sheet from the plans, unfinished parts included.</p>
+        <a class="desk__link" href="notes.html?kind=build">All the builds</a>
+      </div>
+      <div class="blueprint" data-desk="build" data-desk-label="Build log" aria-busy="true">
+        <p class="desk__loading">Unrolling the plans&hellip;</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ THE COMMONS: a wall of sticky notes ░░ -->
+  <section class="desk desk--commons" id="commons" aria-labelledby="commons-title">
     <div class="wrap">
-      <div class="panel row">
-        <div class="row__main stack">
-          <p class="eyebrow">The Commons</p>
-          <h2 class="h-sect">Nothing to install. Nobody to impress.</h2>
-          <p class="lede">We all have something in common. We're learning, navigating, and figuring it out. Now we don't have to do it by ourselves.</p>
-          <p><strong>Nobody has it all figured out. Nobody has to do it alone.</strong></p>
-          <p>For everyone figuring out tech. IT pros welcome. No Discord, no second password. The conversation sits under the note you just read, and one email on Monday catches you up.</p>
-          <p class="muted">Beginner questions go to the top of the room, not the bottom.</p>
-          <div class="pills">
-            <a class="btn btn--primary" href="commons.html">See the rooms</a>
-            <a class="btn btn--ghost" href="commons.html#join">Get the Monday email</a>
-          </div>
-        </div>
-
-        <div class="row__side stack stack--sm" data-home-threads aria-busy="true">
-          <p class="muted">Loading the latest questions&hellip;</p>
-        </div>
+      <div class="desk__words desk__words--wide">
+        <p class="desk__door">The Commons</p>
+        <h2 id="commons-title" class="desk__title">Nobody has it all figured out. Nobody has to do it alone.</h2>
+        <p class="desk__lede">Every sticky is a question someone asked. Every note on top of it is an answer. No Discord, no second password, and beginner questions go to the top of the wall.</p>
+      </div>
+      <div class="sticky-wall" data-desk="commons" aria-busy="true">
+        <p class="desk__loading">Reading the wall&hellip;</p>
+      </div>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="commons.html">See every room</a>
+        <a class="btn btn--ghost" href="commons.html#join">Get the Monday email</a>
       </div>
     </div>
   </section>
 
-  <!-- ░░ LATEST NOTES ░░ -->
-  <section class="section">
-    <div class="wrap stack stack--lg">
-      <div class="row" style="align-items: flex-end; gap: 20px">
-        <div class="row__main stack stack--sm">
-          <p class="eyebrow">Field notes</p>
-          <h2 class="h-sect">Latest field notes</h2>
-        </div>
-        <div class="row__side" style="flex: 0 0 auto"><a href="notes.html">All notes &rarr;</a></div>
-      </div>
-
-      <div class="grid grid--3 grid--lead" data-home-notes aria-busy="true">
-        <p class="muted">Loading the latest notes&hellip;</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ░░ GERDIE'S WEEKLY ░░ -->
-  <section class="section section--tight">
-    <div class="wrap row" style="align-items: center">
-      <div class="row__main stack stack--sm">
-        <h2 class="h-sect">Gerdie's Weekly</h2>
-        <p class="lede">The week in tech, in plain English. What happened, why it matters to you, and one thing to try.</p>
-        <p class="muted">It goes out by email on Monday and lands here the Sunday after.</p>
-        <div class="pills">
+  <!-- ░░ GERDIE'S WEEKLY: a folded letter that opens ░░ -->
+  <section class="desk desk--weekly" id="weekly" aria-labelledby="weekly-title">
+    <div class="wrap desk__row desk__row--flip">
+      <div class="desk__words">
+        <p class="desk__door">Every Monday</p>
+        <h2 id="weekly-title" class="desk__title">Gerdie's Weekly</h2>
+        <p class="desk__lede">The week in tech, in plain English. What happened, why it matters to you, and one thing to try. It goes out by email on Monday and lands here the Sunday after.</p>
+        <div class="hero__actions">
           <a class="btn btn--primary" href="#nl-email">Get it by email</a>
           <a class="btn btn--ghost" href="weekly.html">Read past issues</a>
         </div>
       </div>
-      <div class="row__side journal-list" data-home-weekly aria-busy="true">
-        <p class="muted">Loading the latest issue&hellip;</p>
+      <div class="letter" data-desk="weekly" aria-busy="true">
+        <p class="desk__loading">Opening the mail&hellip;</p>
       </div>
     </div>
   </section>
 
-  <!-- ░░ FOR ORGANIZATIONS ░░ -->
-  <section class="section section--ink" id="gerd">
-    <div class="wrap row">
-      <div class="row__main stack stack--lg">
-        <p class="eyebrow">For small businesses, entrepreneurs, and organizations</p>
-        <h2 class="h-sect">TheGERD: an AI assistant that never phones home.</h2>
-        <div class="gerd-intro">
-          <img src="images/gerdie.svg" alt="Gerdie, a cartoon heart character in a white tee" width="130">
-          <p class="lede">TheGERD is a private AI system that runs on a business's own computer. It answers questions from their documents, tracks IT and operations work, and records staff compliance training. Their data doesn't go to a cloud service.</p>
-        </div>
-        <p class="lede">Built for small practices, MSPs, and teams handling compliance without a compliance department.</p>
-        <p class="muted">Follow it in the build logs rather than waiting for a launch.</p>
-        <div class="pills">
-          <a class="btn btn--primary" href="notes.html">Read the build logs</a>
-          <a class="btn btn--outline-light" href="contact.html">Ask about a pilot</a>
-        </div>
-      </div>
-
-      <div class="row__side">
-        <div class="panel panel--paper stack stack--sm">
-          <p class="eyebrow">Sample session</p>
-          <div class="thread">
-            <p class="muted">You</p>
-            <p data-typed>Does our backup policy actually meet the retention rule?</p>
+  <!-- ░░ THEGERD ░░ -->
+  <section class="gerd" id="gerd" aria-labelledby="gerd-title">
+    <div class="wrap">
+      <p class="desk__door desk__door--light">For small businesses and organizations</p>
+      <h2 id="gerd-title" class="gerd__title">TheGERD: an AI assistant that never phones home.</h2>
+      <div class="gerd__row">
+        <div class="gerd__words">
+          <p class="desk__lede">A private AI system that runs on a business's own computer. It answers questions from their documents, tracks IT and operations work, and records staff compliance training. Their data doesn't go to a cloud service.</p>
+          <p class="desk__lede">Built for small practices, MSPs, and teams handling compliance without a compliance department.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="notes.html?kind=build">Read the build logs</a>
+            <a class="btn btn--outline-light" href="contact.html">Ask about a pilot</a>
           </div>
-          <div class="thread" style="border-color: var(--crimson)">
-            <p class="muted">TheGERD &middot; offline</p>
-            <p data-typed>Your backup policy keeps copies for 30 days. Your retention rule asks for 60. Here's the gap, and the files it comes from.</p>
-          </div>
-          <p class="muted">No network request was made to answer that.</p>
+        </div>
+        <div class="gerd__session" aria-label="A sample session">
+          <p class="gerd__who">You</p>
+          <p class="gerd__line" data-typed>Does our backup policy meet the retention rule?</p>
+          <p class="gerd__who gerd__who--gerd">TheGERD, offline</p>
+          <p class="gerd__line" data-typed>Your backup policy keeps copies for 30 days. Your retention rule asks for 60. Here's the gap, and the files it comes from.</p>
+          <p class="gerd__note">No network request was made to answer that.</p>
         </div>
       </div>
-    </div>
 
-    <div class="wrap stack" style="margin-top: 54px">
-      <h3 class="h-sect">What TheGERD can do.</h3>
-      <div class="slides stack" data-slides role="region" aria-roledescription="slide show" aria-label="What TheGERD can do">
-        <div class="slides__stage">
-          <article class="panel panel--paper slide stack" data-slide="Find answers">
-            <h4 class="h-sect">Find answers</h4>
-            <dl class="slide__list">
-              <div><dt>Ask</dt><dd>Plain English questions, answered from your own files, with sources shown.</dd></div>
-              <div><dt>Knowledge Base</dt><dd>Stores and searches PDF, Word, Markdown and CSV files.</dd></div>
-              <div><dt>PDF to Knowledge Base</dt><dd>Converts PDFs in bulk. Scanned pages need a separate text recognition tool, Tesseract.</dd></div>
-            </dl>
-          </article>
-          <article class="panel panel--paper slide stack" data-slide="Prove compliance">
-            <h4 class="h-sect">Prove compliance</h4>
-            <dl class="slide__list">
-              <div><dt>Compliance Training</dt><dd>Upload a video, transcribe it on the machine, generate a quiz, have a named reviewer publish it, then export dated completion records.</dd></div>
-              <div><dt>Training Modules</dt><dd>Lighter text lessons and quizzes for the things your team knows how to do.</dd></div>
-            </dl>
-          </article>
-          <article class="panel panel--paper slide stack" data-slide="Run operations">
-            <h4 class="h-sect">Run operations</h4>
-            <dl class="slide__list">
-              <div><dt>Incidents</dt><dd>A log of what went wrong and what was done.</dd></div>
-              <div><dt>Action Items</dt><dd>Tasks with owners, due dates and overdue flags.</dd></div>
-              <div><dt>Devices</dt><dd>Online and offline checks on the equipment you list.</dd></div>
-              <div><dt>Status Report</dt><dd>Activity summaries for executives, technical staff or clients.</dd></div>
-            </dl>
-          </article>
-          <article class="panel panel--paper slide stack" data-slide="Communicate and evaluate">
-            <h4 class="h-sect">Communicate and evaluate</h4>
-            <dl class="slide__list">
-              <div><dt>Outreach</dt><dd>Single, bulk and scheduled client email.</dd></div>
-              <div><dt>Rewrite</dt><dd>Turns rough notes into professional writing.</dd></div>
-              <div><dt>GERD Benchmark</dt><dd>Compares accepted and rejected documents, such as grant proposals, then checks a new draft against that pattern. It doesn't predict whether it will win.</dd></div>
-            </dl>
-          </article>
-        </div>
-        <div class="pills" data-slide-controls hidden></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ░░ GERDIE BAND ░░ -->
-  <section class="section section--tight section--crimson" id="gerdie">
-    <div class="wrap stack stack--sm">
-      <h2 class="h-sect">Gerdie's a guide, not a mascot.</h2>
-      <p class="lede">Gerdie turns up when a term needs translating, when a page is empty, or when you're one click from giving up. He goes quiet on anything serious: a breach, a legal line, real risk. A cartoon being cute about those is how you lose trust.</p>
-      <p class="muted">He's docked bottom-right on every page. He never opens himself.</p>
+      <dl class="gerd__can">
+        <div><dt>Find answers</dt><dd>Plain English questions answered from your own PDF, Word, Markdown and CSV files, with sources shown.</dd></div>
+        <div><dt>Prove compliance</dt><dd>Upload a training video, transcribe it on the machine, generate a quiz, and export dated completion records.</dd></div>
+        <div><dt>Run operations</dt><dd>Incidents, action items with owners and due dates, device checks, and status reports for any audience.</dd></div>
+        <div><dt>Write and compare</dt><dd>Client email, rough notes turned professional, and drafts checked against the pattern of past accepted ones.</dd></div>
+      </dl>
     </div>
   </section>
 
   <!-- ░░ ABOUT ░░ -->
-  <section class="section" id="about">
-    <div class="wrap row">
-      <div class="row__main stack">
-        <p class="eyebrow">Who's writing this</p>
-        <h2 class="h-sect">One person, working in the open.</h2>
-        <p class="lede">I played twelve years of professional basketball overseas. Then the ball stopped and I had to start over.</p>
-        <p class="lede">I don't have it all figured out. I taught myself technology as an adult, and I share what I learn while I'm learning it.</p>
-        <p class="lede">I earned my Security+ because I wanted to understand what keeps people's information safe.</p>
-        <p class="lede">Today I build TheGERD for small practices and MSPs, and I write for everyone else who feels behind.</p>
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="wrap about__row">
+      <div class="about__words">
+        <h2 id="about-title" class="about__title">One person, working in the open.</h2>
+        <p class="about__big">I played twelve years of professional basketball overseas. Then the ball stopped and I had to start over.</p>
+        <p class="desk__lede">I taught myself technology as an adult, and I share what I learn while I'm learning it. I earned my Security+ because I wanted to understand what keeps people's information safe. Today I build TheGERD for small practices and MSPs, and I write for everyone else who feels behind.</p>
         <p class="muted">Kelvin Martin, from Adel, Georgia, out of Lexington, South Carolina. The Rarest Heart LLC. Reach me at <a href="mailto:info@therarestheart.io">info@therarestheart.io</a>.</p>
-        <div class="pills">
-          <a class="btn btn--ghost" href="contact.html">Get in touch</a>
-        </div>
+        <div class="hero__actions"><a class="btn btn--ghost" href="contact.html">Get in touch</a></div>
       </div>
-      <div class="row__side">
-        <div class="panel panel--paper stack stack--sm">
-          <p class="eyebrow">House rules</p>
-          <p><strong>Never "obviously."</strong> If it were obvious you wouldn't be reading it.</p>
-          <p><strong>Name the fear.</strong> Say the thing people are quietly worried about, then answer it.</p>
-          <p><strong>No invented numbers.</strong> Ever.</p>
-        </div>
+      <div class="about__rules">
+        <h3 class="about__rules-title">House rules</h3>
+        <p><strong>Never "obviously."</strong> If it were obvious you wouldn't be reading it.</p>
+        <p><strong>Name the fear.</strong> Say the thing people worry about in private, then answer it.</p>
+        <p><strong>No invented numbers,</strong> ever. Written in public, including the parts that didn't work.</p>
+        <p><strong>Gerdie is a guide.</strong> He translates terms and points you somewhere useful. On anything serious, like a breach or a legal line, he steps aside.</p>
       </div>
     </div>
   </section>
@@ -424,6 +328,7 @@
 <script src="js/site.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/home.js"></script>
+<script src="js/desk.js"></script>
 <script src="js/gerdie.js"></script>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
