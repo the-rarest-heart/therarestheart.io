@@ -471,8 +471,11 @@
     if (weeklyHelp) weeklyHelp.hidden = noteForm.kind.value !== 'weekly';
   }
 
+  var dateWas = '';
+
   function resetNoteForm() {
     editingId = null;
+    dateWas = '';
     noteForm.reset();
     if (notePicker) notePicker.reset();
     if (noteExisting) noteExisting.innerHTML = '';
@@ -491,6 +494,10 @@
       buildState: noteForm.kind.value === 'build' ? noteForm.buildState.value : '',
       status: status,
     };
+    // Only sent when it was changed, so an ordinary edit keeps the exact time it went up.
+    if (noteForm.publishedDate.value && noteForm.publishedDate.value !== dateWas) {
+      payload.publishedDate = noteForm.publishedDate.value;
+    }
     // Files uploaded in this editing session; the ones already on the note are
     // managed from its row below, where they can be captioned or taken off.
     if (notePicker) Object.assign(payload, notePicker.payload());
@@ -522,6 +529,12 @@
     noteForm.summary.value = n.summary || '';
     noteForm.body.value = n.body;
     if (n.buildState) noteForm.buildState.value = n.buildState;
+    // The date as it is shown on the site (the reader's own calendar day).
+    var shown = n.publishedAt ? new Date(n.publishedAt) : null;
+    dateWas = shown
+      ? shown.getFullYear() + '-' + String(shown.getMonth() + 1).padStart(2, '0') + '-' + String(shown.getDate()).padStart(2, '0')
+      : '';
+    noteForm.publishedDate.value = dateWas;
     toggleBuildField();
     if (noteMode) noteMode.textContent = 'Editing';
     if (cancelBtn) cancelBtn.hidden = false;

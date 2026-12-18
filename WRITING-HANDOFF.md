@@ -187,3 +187,4 @@ Do not copy the note text here, only what happened.
 | 2026-12-02 | Removed the Gerdie picture from the "guide, not a mascot" banner | Site | Live |
 | 2026-12-04 | Removed the white box behind Gerdie in the TheGERD section so Gerdie sits on black | Site | Live |
 | 2026-12-04 | Homepage "Start where you actually are" cut to three cards; I want my time back is black and opens Builds; I work in IT removed (Gerdie's guide too) | Site | Live |
+| 2026-12-18 | Added the December 7 and December 14 issues straight into the live database (not emailed), plus glossary words Encryption and Interest rate | Gerdie's Weekly | Live |
