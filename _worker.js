@@ -618,6 +618,13 @@ function intendedStatus(payload) {
   return payload.status === 'published' ? 'published' : 'draft';
 }
 
+/** A day picked in admin (YYYY-MM-DD) becomes midday Eastern-ish UTC, so it shows as that day everywhere in the U.S. */
+function pickedDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const d = new Date(value + 'T14:00:00.000Z');
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 async function adminListNotes(db) {
   const { results } = await db.prepare('SELECT * FROM notes ORDER BY updated_at DESC LIMIT 200').all();
   return json({ notes: results.map((n) => Object.assign(publicNote(n), { status: n.status, emailedAt: n.emailed_at || null })) });
@@ -640,7 +647,7 @@ async function adminCreateNote(db, request) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(slug, f.kind, f.title, f.summary, f.body, status, f.buildState || null,
-          readMinutes(f.body), stamp, stamp, status === 'published' ? stamp : null)
+          readMinutes(f.body), stamp, stamp, pickedDate(payload.publishedDate) || (status === 'published' ? stamp : null))
     .run();
 
   const id = res.meta.last_row_id;
@@ -677,11 +684,11 @@ async function adminPatchNote(db, request, id) {
   await db
     .prepare(
       `UPDATE notes SET slug = ?, kind = ?, title = ?, summary = ?, body = ?, status = ?,
-              build_state = ?, read_minutes = ?, updated_at = ?, published_at = COALESCE(published_at, ?)
+              build_state = ?, read_minutes = ?, updated_at = ?, published_at = COALESCE(?, published_at, ?)
        WHERE id = ?`
     )
     .bind(slug, f.kind, f.title, f.summary, f.body, status, f.buildState || null,
-          readMinutes(f.body), stamp, status === 'published' ? stamp : null, id)
+          readMinutes(f.body), stamp, pickedDate(payload.publishedDate), status === 'published' ? stamp : null, id)
     .run();
 
   await claimAttachments(db, payload, 'note', id, true);
